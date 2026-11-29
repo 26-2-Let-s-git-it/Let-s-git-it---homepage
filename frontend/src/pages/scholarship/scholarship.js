@@ -1,14 +1,18 @@
 // src/pages/scholarship/scholarship.js
 // 홈 화면(장학금 목록)과 장학금 상세 화면 스크립트
 
-import { fetchJSON, formatNumber, formatDate, isSaved, toggleSaved } from "../../common/common.js"; // 공통 영역 불러오기 (header, footer)
+import { formatNumber, formatDate, escapeHTML, getUser, goToLogin } from "../../common/common.js"; // 공통 함수 가져오기
+import { apiRequest, API_PATHS } from "../../common/api.js"; // 서버 요청 함수 가져오기
 
 // 상태
 
-let allScholarships = []; // 전체 장학금 목록 (fetchJSON으로 불러온 데이터 저장용)
+let currentItems = []; // 화면에 그려진 장학금 목록 (북마크 상태 확인용)
+const LIST_AMOUNT_UNIT = 10000; // 장학금 목록 응답의 금액 단위 (만원 → 원)
 
 // 카드
-// list: 장학금 목록 (배열)
+
+// 글자 배열을 ", "로 이어 붙이기 (값이 없거나 비어 있으면 "-")
+// list: 글자 배열 (예: ["재학생", "평점 3.0 이상"])
 function joinList(list) {
   if (list === null || list === undefined || list.length === 0) {
     return "-";
@@ -17,7 +21,7 @@ function joinList(list) {
   return list.join(", ");
 }
 
-// 금액 표시
+// 금액 표시 (원 단위)
 function createAmountText(amount) {
   if (amount === null || amount === undefined) {
     return "-";
@@ -26,40 +30,89 @@ function createAmountText(amount) {
   return `₩${formatNumber(amount)}`;
 }
 
-// 마감일 표시
-function createDeadlineText(endAt) {
-  if (endAt === null || endAt === undefined) {
+// 목록 응답의 금액(만원 단위)을 원 단위로 바꾸기 (값이 없으면 null)
+function toWon(amount) {
+  if (amount === null || amount === undefined) {
+    return null;
+  }
+
+  return amount * LIST_AMOUNT_UNIT;
+}
+
+// 마감까지 남은 날 표시 (예: "D-3", "D-Day", "마감")
+// dDay: 마감까지 남은 일수 (마감일이 지났으면 음수, 마감일이 없으면 null)
+function createDDayText(dDay) {
+  if (dDay === null || dDay === undefined) {
+    return "";
+  }
+
+  if (dDay < 0) {
+    return "마감";
+  }
+
+  if (dDay === 0) {
+    return "D-Day";
+  }
+
+  return `D-${dDay}`;
+}
+
+// 마감일 표시 (예: "~ 2026.11.30 (D-Day)")
+// endDate: 마감 날짜, dDay: 마감까지 남은 일수
+function createDeadlineText(endDate, dDay) {
+  if (endDate === null || endDate === undefined) {
     return "-";
   }
 
-  return `~ ${formatDate(endAt)}`;
+  const dDayText = createDDayText(dDay);
+
+  if (dDayText === "") {
+    return `~ ${formatDate(endDate)}`;
+  }
+
+  return `~ ${formatDate(endDate)} (${dDayText})`;
 }
 
-// 화면 그리기
-// item: 장학금 데이터 객체
+// 북마크 별 글자 (저장했으면 ★, 아니면 ☆)
+// saved: 북마크 여부 (true 또는 false)
+function getStarText(saved) {
+  if (saved) {
+    return "★";
+  }
+
+  return "☆";
+}
+
+// 장학금 1개를 카드 HTML 문자열로 만들기
+// item: 장학금 목록의 항목 ({ id, name, requiredDocuments, eligibilities, headcount, amount, endDate, dDay, isBookmarked })
 function createCardHTML(item) {
   return `
     <article class="scholarship-card">
       <header class="scholarship-card__header">
         <div class="scholarship-card__heading">
-          <h3>${item.name}</h3>
-          <p>${item.organizationName}</p>
+          <h3>${escapeHTML(item.name)}</h3>
         </div>
 
         <button
           type="button"
+          id="bookmark-${item.id}"
           class="scholarship-card__bookmark"
           aria-label="Save scholarship"
-          aria-pressed="false"
+          aria-pressed="${item.isBookmarked}"
         >
-          ☆
+          ${getStarText(item.isBookmarked)}
         </button>
       </header>
 
       <dl class="scholarship-card__details">
         <div class="scholarship-card__item">
           <dt>Qualification</dt>
-          <dd>${joinList(item.eligibilities)}</dd>
+          <dd>${escapeHTML(joinList(item.eligibilities))}</dd>
+        </div>
+
+        <div class="scholarship-card__item">
+          <dt>Required Documents</dt>
+          <dd>${escapeHTML(joinList(item.requiredDocuments))}</dd>
         </div>
 
         <div class="scholarship-card__item">
@@ -69,12 +122,12 @@ function createCardHTML(item) {
 
         <div class="scholarship-card__item">
           <dt>Support amount</dt>
-          <dd>${createAmountText(item.amount)}</dd>
+          <dd>${createAmountText(toWon(item.amount))}</dd>
         </div>
 
         <div class="scholarship-card__item">
           <dt>Deadline</dt>
-          <dd>${createDeadlineText(item.endAt)}</dd>
+          <dd>${createDeadlineText(item.endDate, item.dDay)}</dd>
         </div>
       </dl>
 
@@ -85,65 +138,123 @@ function createCardHTML(item) {
   `;
 }
 
-// 장학금 목록 화면 그리기
+// 북마크
+
+// 북마크 별 모양 바꾸기
+// button: 별 버튼 요소, saved: 북마크 여부 (true 또는 false)
+function renderBookmarkButton(button, saved) {
+  button.textContent = getStarText(saved);
+  button.setAttribute("aria-pressed", `${saved}`);
+}
+
+// 북마크 상태 바꾸기 (서버에 등록 / 해제 요청, 성공하면 item.isBookmarked를 바꿈)
+// item: 장학금 객체 ({ id, isBookmarked })
+async function toggleBookmark(item) {
+  if (item.isBookmarked) {
+    try {
+      await apiRequest("DELETE", API_PATHS.bookmark(item.id));
+    } catch (err) {
+      // 이미 해제된 상태라면 해제된 것으로 처리
+      if (err.code !== "BOOKMARK_NOT_FOUND") {
+        throw err;
+      }
+    }
+
+    item.isBookmarked = false;
+  } else {
+    try {
+      await apiRequest("POST", API_PATHS.bookmark(item.id));
+    } catch (err) {
+      // 이미 저장된 상태라면 저장된 것으로 처리
+      if (err.code !== "ALREADY_BOOKMARKED") {
+        throw err;
+      }
+    }
+
+    item.isBookmarked = true;
+  }
+}
+
+// 북마크 별 클릭 연결 (비회원이 누르면 로그인 페이지로 이동)
+// selector: 별 버튼 선택자, item: 장학금 객체 ({ id, isBookmarked })
+function bindBookmarkButton(selector, item) {
+  const button = document.querySelector(selector);
+
+  if (button === null) {
+    return;
+  }
+
+  button.addEventListener("click", async () => {
+    if (getUser() === null) {
+      goToLogin();
+      return;
+    }
+
+    try {
+      await toggleBookmark(item);
+      renderBookmarkButton(button, item.isBookmarked);
+    } catch (err) {
+      // 로그인이 만료되었으면 로그인 페이지로 이동
+      if (err.status === 401) {
+        goToLogin();
+        return;
+      }
+
+      alert(err.message);
+    }
+  });
+}
+
+// 장학금 목록
+
+// 장학금 목록 화면 그리기 (카드와 북마크 별 연결)
+// list: 장학금 목록 (배열)
 function renderList(list) {
   const listElement = document.querySelector("#scholarship-list");
-  const emptyMessage = document.querySelector("#scholarship-empty-message");
 
+  currentItems = list;
   listElement.innerHTML = list.map((item) => createCardHTML(item)).join("");
 
-  if (list.length === 0) {
-    emptyMessage.hidden = false;
-  } else {
-    emptyMessage.hidden = true;
+  for (let i = 0; i < list.length; i++) {
+    bindBookmarkButton(`#bookmark-${list[i].id}`, list[i]);
   }
 }
 
-// 검색
+// 장학금 목록을 서버에서 불러오기
+// keyword: 검색어 (없으면 빈 글자)
+async function fetchScholarshipList(keyword) {
+  const query = {};
 
-// 글자 배열을 검색용 글자로 합치기 (값이 없으면 빈 글자)
-// list: 글자 배열 (예: ["차상위", "한부모"])
-function listToText(list) {
-  if (list === null || list === undefined) {
-    return "";
+  if (keyword !== "") {
+    query.keyword = keyword;
   }
 
-  return list.join(" ");
-}
+  const result = await apiRequest("GET", API_PATHS.scholarships, { query: query });
 
-// 검색 대상 글자 만들기 (이름, 기관, 카테고리, 신청자격)
-// item: 장학금 데이터 객체
-function createSearchText(item) {
-  const text = `${item.name} ${item.organizationName} ${listToText(item.categories)} ${listToText(item.eligibilities)}`;
-
-  return text.toLowerCase();
-}
-
-// 검색어가 들어 있는 장학금만 골라내기
-// list: 장학금 목록 (배열)
-// keyword: 검색어 (예: "성적")
-function searchScholarships(list, keyword) {
-  const word = keyword.trim().toLowerCase();
-
-  if (word === "") {
-    return list;
-  }
-
-  return list.filter((item) => createSearchText(item).includes(word));
+  return result.items;
 }
 
 // 검색 결과 화면 그리기 (결과가 없으면 안내 문구와 추천 목록 표시)
-// result: 검색 결과 (배열)
-function renderSearchResult(result) {
+// keyword: 검색어 (없으면 빈 글자)
+async function showScholarships(keyword) {
   const emptyMessage = document.querySelector("#scholarship-empty-message");
+  const result = await fetchScholarshipList(keyword);
 
   if (result.length === 0) {
-    renderList(allScholarships); // 추천 목록 (추천 기준이 정해지기 전까지는 전체 목록)
+    let recommended = result;
+
+    // 추천 목록 (추천 기준이 정해지기 전까지는 전체 목록)
+    if (keyword !== "") {
+      recommended = await fetchScholarshipList("");
+    }
+
+    renderList(recommended);
     emptyMessage.hidden = false;
     return;
   }
 
   renderList(result);
+  emptyMessage.hidden = true;
 }
 
 // 검색 폼 이벤트 연결
@@ -155,11 +266,14 @@ function bindSearchForm() {
     return;
   }
 
-  searchForm.addEventListener("submit", (event) => {
+  searchForm.addEventListener("submit", async (event) => {
     event.preventDefault(); // 페이지 새로고침 방지
 
-    const result = searchScholarships(allScholarships, keywordInput.value);
-    renderSearchResult(result);
+    try {
+      await showScholarships(keywordInput.value.trim());
+    } catch (err) {
+      document.querySelector("#scholarship-list").textContent = err.message;
+    }
   });
 }
 
@@ -174,19 +288,6 @@ function getScholarshipIdFromUrl() {
   const params = new URLSearchParams(location.search);
 
   return params.get("id");
-}
-
-// id가 같은 장학금 찾기 (없으면 null)
-// list: 장학금 목록 (배열)
-// id: 찾을 장학금 id (주소에서 읽은 글자)
-function findScholarshipById(list, id) {
-  for (let i = 0; i < list.length; i++) {
-    if (list[i].id == id) {
-      return list[i];
-    }
-  }
-
-  return null;
 }
 
 // 모집 기간 표시
@@ -217,7 +318,7 @@ function createListHTML(list) {
     return "<li>-</li>";
   }
 
-  return list.map((text) => `<li>${text}</li>`).join("");
+  return list.map((text) => `<li>${escapeHTML(text)}</li>`).join("");
 }
 
 // 공식 공고 링크 연결 (링크가 없으면 숨김)
@@ -297,7 +398,7 @@ function createScheduleHTML(steps) {
   }
 
   return steps
-    .map((item) => `${item.step}: ${createStepDateText(item.startAt, item.endAt)}`)
+    .map((item) => `${escapeHTML(item.step)}: ${createStepDateText(item.startAt, item.endAt)}`)
     .join("<br>");
 }
 
@@ -314,46 +415,13 @@ function setHTMLIfExists(selector, html) {
   element.innerHTML = html;
 }
 
-// 북마크 별 모양 바꾸기
-// saved: 저장 여부 (true 또는 false)
-function renderBookmark(saved) {
-  const bookmark = document.querySelector("#scholarship-bookmark");
-
-  if (saved) {
-    bookmark.textContent = "★";
-    bookmark.setAttribute("aria-pressed", "true");
-  } else {
-    bookmark.textContent = "☆";
-    bookmark.setAttribute("aria-pressed", "false");
-  }
-}
-
-// 북마크 별 연결 (저장 여부 표시 + 클릭하면 저장 / 해제)
-// item: 장학금 데이터 객체
-function bindBookmark(item) {
-  const bookmark = document.querySelector("#scholarship-bookmark");
-
-  renderBookmark(isSaved(item.id));
-
-  bookmark.addEventListener("click", () => {
-    const saved = toggleSaved(item.id);
-
-    // 로그인 전이거나 저장에 실패하면 모양을 바꾸지 않음
-    if (saved === null) {
-      return;
-    }
-
-    renderBookmark(saved);
-  });
-}
-
 // 장학금 상세 화면 그리기
-// item: 장학금 데이터 객체
+// item: 장학금 상세 응답 객체
 function renderDetail(item) {
   document.querySelector("#scholarship-name").textContent = item.name;
   document.querySelector("#scholarship-organization").textContent = item.organizationName;
   document.querySelector("#scholarship-qualification").textContent = joinList(item.eligibilities);
-  document.querySelector("#scholarship-headcount").textContent = formatNumber(item.headcount);
+  document.querySelector("#scholarship-headcount").textContent = formatNumber(item.headCount);
   document.querySelector("#scholarship-amount").textContent = createAmountText(item.amount);
   document.querySelector("#scholarship-period").textContent = createPeriodText(
     item.startAt,
@@ -382,6 +450,10 @@ function renderDetail(item) {
   // 후기 링크에 장학금 id 붙이기 (이 장학금의 후기만 보기 위함)
   const reviewLink = document.querySelector("#scholarship-review-link");
   reviewLink.href = `${reviewLink.href}?scholarship=${item.id}`;
+
+  // 북마크 별 표시와 클릭 연결
+  renderBookmarkButton(document.querySelector("#scholarship-bookmark"), item.isBookmarked);
+  bindBookmarkButton("#scholarship-bookmark", item);
 }
 
 // 상세 화면 오류 표시 (장학금이 없거나 불러오지 못했을 때)
@@ -401,16 +473,9 @@ async function initScholarshipDetailPage() {
   }
 
   try {
-    const list = await fetchJSON("scholarships.json");
-    const item = findScholarshipById(list, id);
-
-    if (item === null) {
-      showDetailError();
-      return;
-    }
+    const item = await apiRequest("GET", API_PATHS.scholarship(id));
 
     renderDetail(item);
-    bindBookmark(item);
   } catch (err) {
     showDetailError();
   }
@@ -422,8 +487,7 @@ async function initScholarshipPage() {
   const listElement = document.querySelector("#scholarship-list");
 
   try {
-    allScholarships = await fetchJSON("scholarships.json");
-    renderList(allScholarships);
+    await showScholarships("");
     bindSearchForm();
   } catch (err) {
     listElement.textContent = err.message;

@@ -1,7 +1,7 @@
 // src/pages/review/review.js
-// 후기 게시판 화면 스크립트 (후기 목록)
+// 후기 게시판 화면 스크립트 (후기 목록, 후기 상세)
 
-import { getUser, formatDate } from "../../common/common.js";
+import { getUser, formatDate, formatNumber, escapeHTML, goToLogin } from "../../common/common.js";
 import { apiRequest, API_PATHS } from "../../common/api.js";
 
 // 상태
@@ -9,35 +9,10 @@ import { apiRequest, API_PATHS } from "../../common/api.js";
 let currentPage = 1; // 현재 페이지 번호
 let currentKeyword = ""; // 현재 검색어 (장학금 이름)
 let currentScholarship = null; // 주소(?scholarship=12)로 받은 장학금 id (없으면 null)
+let pendingDeleteAction = null; // 삭제 확인 모달에서 "YES"를 누르면 실행할 동작 (없으면 null)
 
-// 공통
-
-// 화면에 넣어도 안전한 글자로 바꾸기 (사용자가 쓴 글에 들어 있는 특수문자 처리)
-// text: 바꿀 글자
-function escapeHTML(text) {
-  const value = `${text}`;
-  let result = "";
-
-  for (let i = 0; i < value.length; i++) {
-    const char = value[i];
-
-    if (char === "&") {
-      result = result + "&amp;";
-    } else if (char === "<") {
-      result = result + "&lt;";
-    } else if (char === ">") {
-      result = result + "&gt;";
-    } else if (char === '"') {
-      result = result + "&quot;";
-    } else if (char === "'") {
-      result = result + "&#39;";
-    } else {
-      result = result + char;
-    }
-  }
-
-  return result;
-}
+const REVIEW_LIST_PAGE = "/src/pages/review/list.html"; // 후기 목록 페이지 경로
+const REVIEW_WRITE_PAGE = "/src/pages/review/write.html"; // 후기 작성(수정) 페이지 경로
 
 // 후기 목록
 
@@ -199,6 +174,175 @@ function bindPageButtons() {
   });
 }
 
+// 후기 상세
+
+// 주소(?id=3)에서 후기 id 읽기 (없거나 숫자가 아니면 null)
+function getReviewIdFromUrl() {
+  const params = new URLSearchParams(location.search);
+  const id = params.get("id");
+
+  if (id === null || id === "") {
+    return null;
+  }
+
+  // 숫자만 있는 경우만 사용 (다른 주소로 요청이 바뀌는 것 방지)
+  for (let i = 0; i < id.length; i++) {
+    if (id[i] < "0" || id[i] > "9") {
+      return null;
+    }
+  }
+
+  return id;
+}
+
+// 금액 표시 (원 단위, 값이 없으면 "-")
+function createAmountText(amount) {
+  if (amount === null || amount === undefined) {
+    return "-";
+  }
+
+  return `₩${formatNumber(amount)}`;
+}
+
+// 사용자가 쓴 글을 문단 HTML로 바꾸기 (특수문자는 안전하게 바꾸고, 줄바꿈은 <br>로 표시)
+// text: 사용자가 쓴 글
+function createParagraphHTML(text) {
+  const safeText = escapeHTML(text);
+  let html = "";
+
+  for (let i = 0; i < safeText.length; i++) {
+    if (safeText[i] === "\n") {
+      html = html + "<br>";
+    } else if (safeText[i] !== "\r") {
+      html = html + safeText[i];
+    }
+  }
+
+  return `<p>${html}</p>`;
+}
+
+// 시간 요소에 날짜 표시 (화면에는 2026.11.18, datetime 속성에는 원래 값)
+// selector: time 요소 선택자, dateText: 날짜 글자 (예: "2026-11-18T21:10:02+09:00")
+function renderDate(selector, dateText) {
+  const element = document.querySelector(selector);
+
+  element.textContent = formatDate(dateText);
+  element.setAttribute("datetime", dateText);
+}
+
+// 후기 상세 화면 그리기
+// review: 후기 상세 응답 객체
+function renderReviewDetail(review) {
+  document.querySelector("#review-post-title").textContent = review.title;
+  document.querySelector("#review-post-nickname").textContent = review.authorNickname;
+  renderDate("#review-created-date", review.createdAt);
+
+  // 수정된 글이면 수정 날짜도 표시
+  const isEdited = review.updatedAt !== review.createdAt;
+
+  document.querySelector("#review-edited-info").hidden = !isEdited;
+
+  if (isEdited) {
+    renderDate("#review-edited-date", review.updatedAt);
+  }
+
+  // 내가 쓴 글이면 수정, 삭제 버튼 표시
+  document.querySelector("#review-post-actions").hidden = !review.isMine;
+
+  document.querySelector("#review-scholarship-name").textContent = review.scholarshipName;
+  renderDate("#review-application-date", review.appliedDate);
+  document.querySelector("#review-qualification").textContent = review.applicantQualification;
+  document.querySelector("#review-amount").textContent = createAmountText(review.receivedAmount);
+  document.querySelector("#review-post-body").innerHTML = createParagraphHTML(review.content);
+}
+
+// 후기 상세 화면 오류 표시 (후기가 없거나 불러오지 못했을 때)
+function showReviewDetailError() {
+  document.querySelector("#review-detail-error").hidden = false;
+  document.querySelector("#review-detail-content").hidden = true;
+}
+
+// 후기 삭제, 수정
+
+// 삭제 확인 모달 열기 (후기 삭제와 댓글 삭제에서 함께 사용)
+// action: "YES"를 눌렀을 때 실행할 함수
+function openDeleteDialog(action) {
+  const dialog = document.querySelector("#review-delete-dialog");
+
+  if (dialog === null) {
+    return;
+  }
+
+  pendingDeleteAction = action;
+  dialog.showModal();
+}
+
+// 삭제 확인 모달의 YES 버튼 연결 (NO 버튼은 HTML 폼이 모달을 닫음)
+function bindDeleteDialog() {
+  const dialog = document.querySelector("#review-delete-dialog");
+  const confirmButton = document.querySelector("#review-delete-confirm");
+
+  if (dialog === null || confirmButton === null) {
+    return;
+  }
+
+  confirmButton.addEventListener("click", async () => {
+    if (pendingDeleteAction === null) {
+      return;
+    }
+
+    // 두 번 눌러도 한 번만 실행되도록 먼저 비움
+    const action = pendingDeleteAction;
+
+    pendingDeleteAction = null;
+    dialog.close();
+
+    await action();
+  });
+}
+
+// 후기 삭제 (성공하면 목록 페이지로 이동)
+// reviewId: 삭제할 후기 id
+async function deleteReview(reviewId) {
+  try {
+    await apiRequest("DELETE", API_PATHS.review(reviewId));
+  } catch (err) {
+    // 로그인이 만료되었으면 로그인 페이지로 이동
+    if (err.status === 401) {
+      goToLogin();
+      return;
+    }
+
+    alert(err.message);
+
+    // 이미 지워진 후기라면 목록으로 이동
+    if (err.status === 404) {
+      location.href = REVIEW_LIST_PAGE;
+    }
+
+    return;
+  }
+
+  alert("글이 삭제되었습니다.");
+  location.href = REVIEW_LIST_PAGE;
+}
+
+// 후기 수정, 삭제 버튼 연결 (내가 쓴 글에만 보이는 버튼)
+// review: 후기 상세 응답 객체
+function bindReviewActions(review) {
+  if (!review.isMine) {
+    return;
+  }
+
+  document.querySelector("#review-edit-button").addEventListener("click", () => {
+    location.href = `${REVIEW_WRITE_PAGE}?id=${review.id}`;
+  });
+
+  document.querySelector("#review-delete-button").addEventListener("click", () => {
+    openDeleteDialog(() => deleteReview(review.id));
+  });
+}
+
 // 시작
 // 후기 목록 화면 초기화
 async function initReviewListPage() {
@@ -210,7 +354,32 @@ async function initReviewListPage() {
   await loadReviewList(1);
 }
 
-// 현재 페이지에 맞는 화면만 시작
+// 시작
+// 후기 상세 화면 초기화
+async function initReviewDetailPage() {
+  const id = getReviewIdFromUrl();
+
+  if (id === null) {
+    showReviewDetailError();
+    return;
+  }
+
+  try {
+    const review = await apiRequest("GET", API_PATHS.review(id));
+
+    renderReviewDetail(review);
+    bindReviewActions(review);
+    bindDeleteDialog();
+  } catch (err) {
+    showReviewDetailError();
+  }
+}
+
+// 현재 페이지에 맞는 화면만 시작 (목록: 후기 목록, 상세: 후기 상세)
 if (document.querySelector("#review-list") !== null) {
   initReviewListPage();
+}
+
+if (document.querySelector("#review-detail-content") !== null) {
+  initReviewDetailPage();
 }
