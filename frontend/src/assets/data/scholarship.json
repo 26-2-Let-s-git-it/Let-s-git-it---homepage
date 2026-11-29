@@ -1,0 +1,266 @@
+[
+  {
+    "id": 21,
+    "name": "OO재단 성적우수 장학금",
+    "organizationName": "OO재단",
+    "headCount": 10,
+    "amount": 1500000,
+    "grades": [2, 3, 4],
+    "categories": ["성적"],
+    "eligibilities": ["직전 학기 평점 3.5 이상"],
+    "requiredDocuments": ["성적증명서", "추천서"],
+    "startAt": "2026-11-10T00:00:00+09:00",
+    "endAt": "2026-12-15T23:59:59+09:00",
+    "procedure": [
+      {
+        "step": "서류 심사",
+        "startAt": "2026-12-16T00:00:00+09:00",
+        "endAt": "2026-12-20T23:59:59+09:00"
+      },
+      {
+        "step": "면접",
+        "startAt": "2026-12-22T10:00:00+09:00",
+        "endAt": "2026-12-23T18:00:00+09:00"
+      },
+      {
+        "step": "결과 발표",
+        "startAt": null,
+        "endAt": "2026-12-30T10:00:00+09:00"
+      }
+    ],
+    "additionalInfo": ["중복 수혜 불가"],
+    "applyUrl": "https://example.com/oo-foundation"
+  },
+  {
+    "id": 12,
+    "name": "OO구 향토장학금",
+    "organizationName": "OO구청",
+    "headCount": null,
+    "amount": null,
+    "grades": null,
+    "categories": ["지역"],
+    "eligibilities": ["OO구 거주 대학생"],
+    "requiredDocuments": ["주민등록등본"],
+    "startAt": null,
+    "endAt": null,
+    "procedure": null,
+    "additionalInfo": null,
+    "applyUrl": null
+  },
+  {
+    "id": 15,
+    "name": "이화복지장학금",
+    "organizationName": "이화여자대학교",
+    "headCount": 30,
+    "amount": 2000000,
+    "grades": [2, 3],
+    "categories": ["소득"],
+    "eligibilities": ["2~3학년 재학생", "소득분위 8구간 이하"],
+    "requiredDocuments": ["재학증명서", "소득분위 확인서"],
+    "startAt": "2026-11-01T00:00:00+09:00",
+    "endAt": "2026-11-30T23:59:59+09:00",
+    "procedure": [
+      {
+        "step": "서류 심사",
+        "startAt": "2026-12-01T00:00:00+09:00",
+        "endAt": "2026-12-05T23:59:59+09:00"
+      },
+      {
+        "step": "면접",
+        "startAt": "2026-12-10T14:00:00+09:00",
+        "endAt": "2026-12-11T18:00:00+09:00"
+      },
+      {
+        "step": "결과 발표",
+        "startAt": null,
+        "endAt": "2026-12-15T10:00:00+09:00"
+      }
+    ],
+    "additionalInfo": ["중복 수혜 불가", "휴학생 제외"],
+    "applyUrl": "https://example.com/ewha-welfare"
+  },
+  {
+    "id": 18,
+    "name": "한국장학재단 국가장학금",
+    "organizationName": "한국장학재단",
+    "headCount": 5000,
+    "amount": 3500000,
+    "grades": [1, 2, 3, 4],
+    "categories": ["소득"],
+    "eligibilities": ["대한민국 국적 대학생", "소득분위 8구간 이하"],
+    "requiredDocuments": ["소득분위 확인서"],
+    "startAt": "2026-11-01T00:00:00+09:00",
+    "endAt": "2026-12-05T18:00:00+09:00",
+    "procedure": [
+      {
+        "step": "결과 발표",
+        "startAt": null,
+        "endAt": "2026-12-20T10:00:00+09:00"
+      }
+    ],
+    "additionalInfo": ["신청은 한국장학재단 홈페이지에서만 가능"],
+    "applyUrl": "https://example.com/kosaf"
+  },
+  {
+    "id": 24,
+    "name": "삼성 드림 장학금",
+    "organizationName": "삼성꿈장학재단",
+    "headCount": 100,
+    "amount": 4000000,
+    "grades": [3, 4],
+    "categories": ["성적", "특기"],
+    "eligibilities": ["직전 학기 평점 4.0 이상", "이공계열"],
+    "requiredDocuments": ["성적증명서", "자기소개서", "포트폴리오"],
+    "startAt": "2026-11-15T00:00:00+09:00",
+    "endAt": "2026-12-01T18:00:00+09:00",
+    "procedure": [
+      {
+        "step": "서류 심사",
+        "startAt": "2026-12-02T00:00:00+09:00",
+        "endAt": "2026-12-06T23:59:59+09:00"
+      },
+      {
+        "step": "면접",
+        "startAt": "2026-12-12T09:00:00+09:00",
+        "endAt": "2026-12-12T18:00:00+09:00"
+      },
+      {
+        "step": "최종 결과 발표",
+        "startAt": null,
+        "endAt": "2026-12-18T10:00:00+09:00"
+      }
+    ],
+    "additionalInfo": null,
+    "applyUrl": "https://example.com/samsung-dream"
+  },
+  {
+    "id": 27,
+    "name": "미래에셋 교환학생 장학금",
+    "organizationName": "미래에셋박현주재단",
+    "headCount": 20,
+    "amount": 5000000,
+    "grades": [2, 3],
+    "categories": ["성적"],
+    "eligibilities": ["교환학생 선발자", "직전 학기 평점 3.8 이상"],
+    "requiredDocuments": ["교환학생 합격증명서", "성적증명서"],
+    "startAt": "2026-10-01T00:00:00+09:00",
+    "endAt": "2026-10-31T23:59:59+09:00",
+    "procedure": [
+      {
+        "step": "결과 발표",
+        "startAt": null,
+        "endAt": "2026-11-10T10:00:00+09:00"
+      }
+    ],
+    "additionalInfo": ["모집이 마감된 장학금"],
+    "applyUrl": "https://example.com/miraeasset"
+  },
+  {
+    "id": 30,
+    "name": "OO대 학업장려 장학금",
+    "organizationName": "OO대학교",
+    "headCount": 200,
+    "amount": 500000,
+    "grades": [1, 2, 3, 4],
+    "categories": ["성적"],
+    "eligibilities": ["재학생"],
+    "requiredDocuments": ["신청서"],
+    "startAt": "2026-12-10T00:00:00+09:00",
+    "endAt": "2026-12-31T23:59:59+09:00",
+    "procedure": null,
+    "additionalInfo": ["모집 시작 전인 장학금"],
+    "applyUrl": "https://example.com/oo-univ"
+  },
+  {
+    "id": 33,
+    "name": "기독교 장학금 A",
+    "organizationName": "OO교회",
+    "headCount": 3,
+    "amount": 1000000,
+    "grades": null,
+    "categories": ["특기"],
+    "eligibilities": ["교회 출석 6개월 이상"],
+    "requiredDocuments": ["목사 추천서"],
+    "startAt": "2026-11-20T00:00:00+09:00",
+    "endAt": "2026-12-20T23:59:59+09:00",
+    "procedure": [
+      {
+        "step": "면접",
+        "startAt": "2026-12-27T13:00:00+09:00",
+        "endAt": "2026-12-27T17:00:00+09:00"
+      }
+    ],
+    "additionalInfo": null,
+    "applyUrl": null
+  },
+  {
+    "id": 36,
+    "name": "지역인재 장학금",
+    "organizationName": "OO도청",
+    "headCount": 50,
+    "amount": 3000000,
+    "grades": [1, 2],
+    "categories": ["지역", "소득"],
+    "eligibilities": ["OO도 거주 2년 이상", "소득분위 6구간 이하"],
+    "requiredDocuments": ["주민등록초본", "소득분위 확인서", "재학증명서"],
+    "startAt": "2026-11-25T00:00:00+09:00",
+    "endAt": "2026-12-08T23:59:59+09:00",
+    "procedure": [
+      {
+        "step": "결과 발표",
+        "startAt": null,
+        "endAt": "2026-12-22T10:00:00+09:00"
+      }
+    ],
+    "additionalInfo": ["지역 정주 서약서 제출"],
+    "applyUrl": "https://example.com/oo-province"
+  },
+  {
+    "id": 39,
+    "name": "청년 창업 장학금",
+    "organizationName": "OO창업진흥원",
+    "headCount": 15,
+    "amount": 2500000,
+    "grades": [3, 4],
+    "categories": ["특기"],
+    "eligibilities": ["창업 동아리 소속", "사업계획서 제출"],
+    "requiredDocuments": ["사업계획서", "동아리 활동 증명서"],
+    "startAt": "2026-11-05T00:00:00+09:00",
+    "endAt": "2026-12-12T23:59:59+09:00",
+    "procedure": [
+      {
+        "step": "서류 심사",
+        "startAt": "2026-12-13T00:00:00+09:00",
+        "endAt": "2026-12-17T23:59:59+09:00"
+      },
+      {
+        "step": "면접",
+        "startAt": "2026-12-19T10:00:00+09:00",
+        "endAt": "2026-12-19T17:00:00+09:00"
+      },
+      {
+        "step": "결과 발표",
+        "startAt": null,
+        "endAt": "2026-12-24T10:00:00+09:00"
+      }
+    ],
+    "additionalInfo": ["팀 단위 지원 불가"],
+    "applyUrl": "https://example.com/startup"
+  },
+  {
+    "id": 42,
+    "name": "장애학생 지원 장학금",
+    "organizationName": "OO복지재단",
+    "headCount": 40,
+    "amount": 1200000,
+    "grades": [1, 2, 3, 4],
+    "categories": ["소득"],
+    "eligibilities": ["장애인 등록 학생"],
+    "requiredDocuments": ["장애인증명서", "재학증명서"],
+    "startAt": "2026-11-12T00:00:00+09:00",
+    "endAt": "2026-12-03T23:59:59+09:00",
+    "procedure": null,
+    "additionalInfo": ["연 2회 지급"],
+    "applyUrl": "https://example.com/welfare"
+  }
+]
