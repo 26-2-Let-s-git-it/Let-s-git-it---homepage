@@ -1,21 +1,16 @@
 // src/common/mock-api.js
 // 가짜 서버 (백엔드가 준비되기 전까지 api.js가 사용하고, 준비되면 이 파일은 삭제)
-// 서버 명세와 같은 모양으로 응답하고, 데이터는 localStorage에 보관
+// 서버 명세와 같은 모양으로 응답하고, 기본 데이터는 src/assets/data의 JSON 파일에서 읽어 localStorage에 보관
 
-import { getUser, getAccessToken } from "./common.js";
+import { getUser, getAccessToken, fetchJSON } from "./common.js";
 
 // 설정
 
 const MOCK_KEY = "scholarMap:mock"; // 가짜 서버 데이터를 보관할 때 사용할 키
+const MOCK_VERSION = 2; // 기본 데이터 구조가 바뀌면 숫자를 올림 (저장된 옛 데이터를 새로 만들기 위함)
 const PAGE_SIZE = 10; // 후기 목록 한 페이지 개수
+const MOCK_TODAY = "2026-11-30"; // 가짜 서버의 오늘 날짜 (진짜 서버는 실제 날짜로 계산)
 const INVALID_INPUT_MESSAGE = "입력값이 올바르지 않습니다."; // 입력 오류 메시지
-
-// 장학금 이름 목록 (장학금 이름만 조회 API용)
-const SCHOLARSHIPS = [
-  { id: 21, name: "OO재단 성적우수 장학금" },
-  { id: 12, name: "OO구 향토장학금" },
-  { id: 15, name: "이화복지장학금" },
-];
 
 // 응답 만들기
 
@@ -32,134 +27,55 @@ function fail(status, code, message) {
 
 // 데이터 보관
 
-// 숫자를 두 자리 글자로 바꾸기 (예: 5 → "05")
-function pad2(number) {
-  if (number < 10) {
-    return `0${number}`;
-  }
+// 목록에서 가장 큰 id 찾기
+// list: id가 있는 객체 배열
+function findMaxId(list) {
+  let max = 0;
 
-  return `${number}`;
-}
-
-// 처음 한 번만 만드는 기본 데이터
-function createSeedData() {
-  const reviews = [];
-  const nicknames = ["우은성", "김지빈", "다음엔붙자", "변현민", "석동우"];
-
-  // 1~30번 후기 (5의 배수는 테스트 사용자(id 1)가 쓴 글)
-  for (let id = 1; id <= 30; id++) {
-    const scholarship = SCHOLARSHIPS[id % 3];
-    let authorId = 100 + (id % 5);
-    let authorNickname = nicknames[id % 5];
-
-    if (id % 5 === 0) {
-      authorId = 1;
-      authorNickname = "장학생";
+  for (let i = 0; i < list.length; i++) {
+    if (list[i].id > max) {
+      max = list[i].id;
     }
-
-    reviews[reviews.length] = {
-      id: id,
-      title: `${scholarship.name} 후기 ${id}`,
-      scholarshipId: scholarship.id,
-      scholarshipName: scholarship.name,
-      authorId: authorId,
-      authorNickname: authorNickname,
-      appliedDate: "2026-08",
-      applicantQualification: "3학년, 직전 학기 평점 3.8",
-      receivedAmount: 1000000 + id * 10000,
-      content: `후기 ${id}번의 내용입니다. 면접과 서류 준비 과정을 공유합니다.`,
-      createdAt: `2026-10-${pad2(id)}T09:00:00+09:00`,
-      updatedAt: `2026-10-${pad2(id)}T09:00:00+09:00`,
-    };
   }
 
-  // 31~33번 후기 (명세의 예시 데이터, 장학금이 목록에 없으면 scholarshipId는 null)
-  reviews[reviews.length] = {
-    id: 31,
-    title: "서류에서 떨어졌지만 공유합니다",
-    scholarshipId: null,
-    scholarshipName: "OO재단 장학금",
-    authorId: 103,
-    authorNickname: "다음엔붙자",
-    appliedDate: "2026-09",
-    applicantQualification: "2학년, 직전 학기 평점 3.2",
-    receivedAmount: 0,
-    content:
-      "자기소개서 분량을 잘못 확인해서 감점을 받았습니다. 같은 실수를 하지 않도록 공유합니다.",
-    createdAt: "2026-11-17T09:30:11+09:00",
-    updatedAt: "2026-11-17T09:30:11+09:00",
-  };
-
-  reviews[reviews.length] = {
-    id: 32,
-    title: "이화복지장학금 면접 후기",
-    scholarshipId: 15,
-    scholarshipName: "이화복지장학금",
-    authorId: 102,
-    authorNickname: "우은성",
-    appliedDate: "2026-08",
-    applicantQualification: "3학년, 소득분위 4구간, 직전 학기 평점 3.8",
-    receivedAmount: 2000000,
-    content:
-      "면접방에 들어가자마자 저에게 지원 동기를 물어보셨어요. 준비한 답변을 했더니 가정 형편과 학업 계획을 구체적으로 질문하셨습니다.",
-    createdAt: "2026-11-18T21:10:02+09:00",
-    updatedAt: "2026-11-18T21:10:02+09:00",
-  };
-
-  reviews[reviews.length] = {
-    id: 33,
-    title: "미래에셋 교환학생 장학금 합격 후기",
-    scholarshipId: null,
-    scholarshipName: "미래에셋 교환학생 장학금",
-    authorId: 101,
-    authorNickname: "김지빈",
-    appliedDate: "2026-07",
-    applicantQualification: "3학년, 직전 학기 평점 4.2",
-    receivedAmount: 3000000,
-    content:
-      "성적 기준이 생각보다 높아서 걱정했는데, 준비한 서류를 꼼꼼히 챙겼더니 최종 합격했습니다.",
-    createdAt: "2026-11-19T15:42:35+09:00",
-    updatedAt: "2026-11-19T15:42:35+09:00",
-  };
-
-  // 32번 후기의 댓글 (59번은 테스트 사용자(id 1)가 쓴 댓글)
-  const comments = [
-    {
-      id: 11,
-      reviewId: 32,
-      authorId: 201,
-      authorNickname: "변현민",
-      content: "부러워요. 저도 내년에 지원해 볼게요!",
-      createdAt: "2026-11-18T22:52:51+09:00",
-      updatedAt: "2026-11-18T23:05:10+09:00",
-    },
-    {
-      id: 59,
-      reviewId: 32,
-      authorId: 1,
-      authorNickname: "장학생",
-      content: "축하드려요. 면접 질문 정리 감사합니다.",
-      createdAt: "2026-11-19T10:31:10+09:00",
-      updatedAt: "2026-11-19T10:31:10+09:00",
-    },
-  ];
-
-  return { reviews: reviews, comments: comments, nextReviewId: 34, nextCommentId: 60, clock: 0 };
+  return max;
 }
 
-// 가짜 서버 데이터 불러오기 (없으면 기본 데이터를 만들어 저장)
-function loadData() {
+// 처음 한 번만 만드는 기본 데이터 (src/assets/data의 JSON 파일 사용)
+async function createSeedData() {
+  const scholarships = await fetchJSON("scholarships.json");
+  const reviews = await fetchJSON("reviews.json");
+  const comments = await fetchJSON("comments.json");
+
+  return {
+    version: MOCK_VERSION,
+    scholarships: scholarships,
+    reviews: reviews,
+    comments: comments,
+    bookmarks: [{ userId: 1, scholarshipId: 15 }], // 테스트 사용자(id 1)가 이화복지장학금을 북마크해 둔 상태
+    nextReviewId: findMaxId(reviews) + 1,
+    nextCommentId: findMaxId(comments) + 1,
+    clock: 0,
+  };
+}
+
+// 가짜 서버 데이터 불러오기 (없거나 옛 구조면 JSON 파일로 새로 만들어 저장)
+async function loadData() {
   try {
     const saved = localStorage.getItem(MOCK_KEY);
 
     if (saved !== null) {
-      return JSON.parse(saved);
+      const parsed = JSON.parse(saved);
+
+      if (parsed.version === MOCK_VERSION) {
+        return parsed;
+      }
     }
   } catch (err) {
     // 저장된 값이 깨졌으면 기본 데이터로 다시 시작
   }
 
-  const data = createSeedData();
+  const data = await createSeedData();
   saveData(data);
 
   return data;
@@ -171,6 +87,15 @@ function saveData(data) {
   localStorage.setItem(MOCK_KEY, JSON.stringify(data));
 }
 
+// 숫자를 두 자리 글자로 바꾸기 (예: 5 → "05")
+function pad2(number) {
+  if (number < 10) {
+    return `0${number}`;
+  }
+
+  return `${number}`;
+}
+
 // 현재 시각 글자 만들기 (진짜 시계 대신 호출할 때마다 1초씩 늘어나는 가짜 시계)
 // data: 가짜 서버 데이터 객체
 function now(data) {
@@ -179,7 +104,7 @@ function now(data) {
   const second = data.clock % 60;
   const minute = (data.clock - second) / 60;
 
-  return `2026-11-30T12:${pad2(minute)}:${pad2(second)}+09:00`;
+  return `${MOCK_TODAY}T12:${pad2(minute)}:${pad2(second)}+09:00`;
 }
 
 // 도우미
@@ -231,29 +156,238 @@ function isBlank(value) {
   return `${value}`.trim() === "";
 }
 
-// id가 같은 후기 찾기 (없으면 null)
-// id: 후기 id (숫자)
-function findReview(data, id) {
-  for (let i = 0; i < data.reviews.length; i++) {
-    if (data.reviews[i].id === id) {
-      return data.reviews[i];
+// 날짜 계산
+
+// 글자의 일부를 숫자로 바꾸기 (예: readNumber("2026-11-30", 5, 2) → 11)
+// text: 글자, start: 시작 위치, length: 글자 수
+function readNumber(text, start, length) {
+  let part = "";
+
+  for (let i = start; i < start + length; i++) {
+    part = part + text[i];
+  }
+
+  return part * 1;
+}
+
+// 윤년인지 확인
+function isLeapYear(year) {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+// 2000년 1월 1일부터 며칠째인지 계산 (날짜끼리 빼면 남은 일수가 됨)
+function toDayNumber(year, month, day) {
+  const monthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  let total = 0;
+
+  for (let y = 2000; y < year; y++) {
+    total = total + 365;
+
+    if (isLeapYear(y)) {
+      total = total + 1;
+    }
+  }
+
+  for (let m = 1; m < month; m++) {
+    total = total + monthDays[m - 1];
+
+    if (m === 2 && isLeapYear(year)) {
+      total = total + 1;
+    }
+  }
+
+  return total + day;
+}
+
+// "2026-12-15T23:59:59+09:00" 같은 글자의 날짜 부분이 며칠째인지 계산
+function getDayNumber(dateText) {
+  return toDayNumber(
+    readNumber(dateText, 0, 4),
+    readNumber(dateText, 5, 2),
+    readNumber(dateText, 8, 2)
+  );
+}
+
+// 날짜 글자에서 날짜 부분(앞 10글자)만 꺼내기 (없으면 null)
+function dateOnly(dateText) {
+  if (dateText === null || dateText === undefined) {
+    return null;
+  }
+
+  let result = "";
+
+  for (let i = 0; i < 10 && i < dateText.length; i++) {
+    result = result + dateText[i];
+  }
+
+  return result;
+}
+
+// 마감까지 남은 일수 (오늘이 마감일이면 0, 지났으면 음수, 마감일이 없으면 null)
+// endAt: 모집 마감 날짜 글자
+function calcDDay(endAt) {
+  if (endAt === null || endAt === undefined) {
+    return null;
+  }
+
+  return getDayNumber(endAt) - getDayNumber(MOCK_TODAY);
+}
+
+// 응답 모양으로 바꾸기 (장학금)
+
+// 장학금 행 찾기 (없으면 null)
+// id: 장학금 id (숫자)
+function findScholarship(data, id) {
+  for (let i = 0; i < data.scholarships.length; i++) {
+    if (data.scholarships[i].id === id) {
+      return data.scholarships[i];
     }
   }
 
   return null;
 }
 
-// id가 같은 댓글 찾기 (없으면 null)
-// reviewId: 후기 id (숫자), commentId: 댓글 id (숫자)
-function findComment(data, reviewId, commentId) {
-  for (let i = 0; i < data.comments.length; i++) {
-    if (data.comments[i].reviewId === reviewId && data.comments[i].id === commentId) {
-      return data.comments[i];
+// 장학금 id로 장학금 이름 찾기 (없으면 null)
+function findScholarshipName(data, id) {
+  const row = findScholarship(data, id);
+
+  if (row === null) {
+    return null;
+  }
+
+  return row.name;
+}
+
+// 로그인한 사용자가 북마크한 장학금인지 확인 (비회원은 항상 false)
+// user: 로그인한 사용자 (없으면 null)
+function isBookmarked(data, user, scholarshipId) {
+  if (user === null) {
+    return false;
+  }
+
+  for (let i = 0; i < data.bookmarks.length; i++) {
+    if (data.bookmarks[i].userId === user.id && data.bookmarks[i].scholarshipId === scholarshipId) {
+      return true;
     }
   }
 
-  return null;
+  return false;
 }
+
+// 원 단위 금액을 만원 단위로 바꾸기 (목록 응답은 만원 단위, 없으면 null)
+function toManwon(amount) {
+  if (amount === null || amount === undefined) {
+    return null;
+  }
+
+  return (amount - (amount % 10000)) / 10000;
+}
+
+// 장학금 목록의 한 항목
+function toScholarshipListItem(data, user, row) {
+  return {
+    id: row.id,
+    name: row.name,
+    requiredDocuments: row.requiredDocuments,
+    eligibilities: row.eligibilities,
+    headcount: row.headCount,
+    amount: toManwon(row.amount),
+    endDate: dateOnly(row.endAt),
+    dDay: calcDDay(row.endAt),
+    isBookmarked: isBookmarked(data, user, row.id),
+  };
+}
+
+// 장학금 상세
+function toScholarshipDetail(data, user, row) {
+  return {
+    id: row.id,
+    name: row.name,
+    organizationName: row.organizationName,
+    headCount: row.headCount,
+    amount: row.amount,
+    grades: row.grades,
+    categories: row.categories,
+    eligibilities: row.eligibilities,
+    requiredDocuments: row.requiredDocuments,
+    startAt: row.startAt,
+    endAt: row.endAt,
+    procedure: row.procedure,
+    additionalInfo: row.additionalInfo,
+    applyUrl: row.applyUrl,
+    isBookmarked: isBookmarked(data, user, row.id),
+  };
+}
+
+// 지금 모집 중인지 확인 (시작일 전이거나 마감일이 지났으면 false, 날짜가 없으면 제한 없음)
+function isRecruiting(row) {
+  const today = getDayNumber(MOCK_TODAY);
+
+  if (row.startAt !== null && getDayNumber(row.startAt) > today) {
+    return false;
+  }
+
+  if (row.endAt !== null && getDayNumber(row.endAt) < today) {
+    return false;
+  }
+
+  return true;
+}
+
+// 글자 배열을 검색용 글자로 합치기 (없으면 빈 글자)
+function listToText(list) {
+  if (list === null || list === undefined) {
+    return "";
+  }
+
+  return list.join(" ");
+}
+
+// 장학금 검색 대상 글자 (이름, 기관, 내용)
+function createScholarshipSearchText(row) {
+  const text = `${row.name} ${row.organizationName} ${listToText(row.eligibilities)} ${listToText(row.requiredDocuments)} ${listToText(row.additionalInfo)}`;
+
+  return text.toLowerCase();
+}
+
+// "1, 2" 같은 글자를 숫자 배열로 바꾸기 (예: "1, 2" → [1, 2])
+function parseNumberList(value) {
+  const text = `${value}`;
+  const numbers = [];
+  let current = "";
+
+  for (let i = 0; i <= text.length; i++) {
+    if (i === text.length || text[i] === ",") {
+      if (current.trim() !== "") {
+        numbers[numbers.length] = current.trim() * 1;
+      }
+
+      current = "";
+    } else {
+      current = current + text[i];
+    }
+  }
+
+  return numbers;
+}
+
+// 장학금 대상 학년에 찾는 학년이 하나라도 있는지 확인 (학년 제한이 없으면 항상 true)
+// grades: 찾는 학년 숫자 배열
+function hasAnyGrade(row, grades) {
+  if (row.grades === null) {
+    return true;
+  }
+
+  for (let i = 0; i < grades.length; i++) {
+    if (row.grades.includes(grades[i])) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+// 응답 모양으로 바꾸기 (후기, 댓글)
 
 // 내용 앞 20글자 (후기 목록의 한 줄 미리보기)
 function createPreview(content) {
@@ -265,8 +399,6 @@ function createPreview(content) {
 
   return preview;
 }
-
-// 응답 모양으로 바꾸기
 
 // 후기 목록의 한 항목
 function toListItem(review) {
@@ -309,6 +441,30 @@ function toCommentResponse(comment, user) {
     createdAt: comment.createdAt,
     updatedAt: comment.updatedAt,
   };
+}
+
+// id가 같은 후기 찾기 (없으면 null)
+// id: 후기 id (숫자)
+function findReview(data, id) {
+  for (let i = 0; i < data.reviews.length; i++) {
+    if (data.reviews[i].id === id) {
+      return data.reviews[i];
+    }
+  }
+
+  return null;
+}
+
+// id가 같은 댓글 찾기 (없으면 null)
+// reviewId: 후기 id (숫자), commentId: 댓글 id (숫자)
+function findComment(data, reviewId, commentId) {
+  for (let i = 0; i < data.comments.length; i++) {
+    if (data.comments[i].reviewId === reviewId && data.comments[i].id === commentId) {
+      return data.comments[i];
+    }
+  }
+
+  return null;
 }
 
 // 입력값 검사
@@ -354,15 +510,121 @@ function hasInvalidReviewInput(input, isCreate) {
   return false;
 }
 
-// 장학금 id로 장학금 이름 찾기 (없으면 null)
-function findScholarshipName(id) {
-  for (let i = 0; i < SCHOLARSHIPS.length; i++) {
-    if (SCHOLARSHIPS[i].id === id) {
-      return SCHOLARSHIPS[i].name;
+// 요청 처리 (장학금)
+
+// 장학금 목록 조회 (keyword: 이름·기관·내용 검색, recruiting: 모집 중만, grades: 학년)
+// 그 밖의 필터(organization, categories, amount)는 필터 화면을 만들 때 추가
+function handleScholarshipList(data, user, query) {
+  let keyword = "";
+  let recruiting = false;
+  let grades = [];
+
+  if (query !== null) {
+    if (query.keyword !== undefined) {
+      keyword = `${query.keyword}`.trim().toLowerCase();
+    }
+
+    if (query.recruiting !== undefined) {
+      recruiting = `${query.recruiting}` === "true";
+    }
+
+    if (query.grades !== undefined) {
+      grades = parseNumberList(query.grades);
     }
   }
 
-  return null;
+  const items = [];
+
+  // 최근에 등록된 장학금이 먼저 (저장 순서의 반대)
+  for (let i = data.scholarships.length - 1; i >= 0; i--) {
+    const row = data.scholarships[i];
+
+    if (keyword !== "" && !createScholarshipSearchText(row).includes(keyword)) {
+      continue;
+    }
+
+    if (recruiting && !isRecruiting(row)) {
+      continue;
+    }
+
+    if (grades.length > 0 && !hasAnyGrade(row, grades)) {
+      continue;
+    }
+
+    items[items.length] = toScholarshipListItem(data, user, row);
+  }
+
+  return respond(200, { items: items });
+}
+
+// 장학금 상세 조회
+function handleScholarshipGet(data, user, scholarshipId) {
+  const row = findScholarship(data, scholarshipId);
+
+  if (row === null) {
+    return fail(404, "SCHOLARSHIP_NOT_FOUND", "장학금을 찾을 수 없습니다.");
+  }
+
+  return respond(200, toScholarshipDetail(data, user, row));
+}
+
+// 장학금 이름만 조회
+function handleScholarshipNames(data) {
+  const items = [];
+
+  for (let i = 0; i < data.scholarships.length; i++) {
+    items[items.length] = { id: data.scholarships[i].id, name: data.scholarships[i].name };
+  }
+
+  return respond(200, { items: items });
+}
+
+// 북마크 등록
+function handleBookmarkAdd(data, user, scholarshipId) {
+  if (user === null) {
+    return fail(401, "UNAUTHORIZED", "로그인이 필요합니다.");
+  }
+
+  const row = findScholarship(data, scholarshipId);
+
+  if (row === null) {
+    return fail(404, "SCHOLARSHIP_NOT_FOUND", "장학금을 찾을 수 없습니다.");
+  }
+
+  if (isBookmarked(data, user, scholarshipId)) {
+    return fail(409, "ALREADY_BOOKMARKED", "이미 저장한 장학금입니다.");
+  }
+
+  data.bookmarks[data.bookmarks.length] = { userId: user.id, scholarshipId: scholarshipId };
+  saveData(data);
+
+  return respond(201, {
+    scholarshipId: scholarshipId,
+    scholarshipName: row.name,
+    isBookmarked: true,
+  });
+}
+
+// 북마크 해제
+function handleBookmarkRemove(data, user, scholarshipId) {
+  if (user === null) {
+    return fail(401, "UNAUTHORIZED", "로그인이 필요합니다.");
+  }
+
+  if (findScholarship(data, scholarshipId) === null) {
+    return fail(404, "SCHOLARSHIP_NOT_FOUND", "장학금을 찾을 수 없습니다.");
+  }
+
+  if (!isBookmarked(data, user, scholarshipId)) {
+    return fail(404, "BOOKMARK_NOT_FOUND", "저장하지 않은 장학금입니다.");
+  }
+
+  data.bookmarks = data.bookmarks.filter(
+    (item) => !(item.userId === user.id && item.scholarshipId === scholarshipId)
+  );
+  saveData(data);
+
+  return respond(204, null);
 }
 
 // 요청 처리 (후기)
@@ -450,7 +712,7 @@ function handleReviewCreate(data, user, body) {
     scholarshipName = `${body.scholarshipName}`.trim();
   } else {
     scholarshipId = body.scholarshipId;
-    scholarshipName = findScholarshipName(scholarshipId);
+    scholarshipName = findScholarshipName(data, scholarshipId);
 
     if (scholarshipName === null) {
       return fail(404, "SCHOLARSHIP_NOT_FOUND", "장학금을 찾을 수 없습니다.");
@@ -665,18 +927,36 @@ export async function mockApi(method, path, query, body) {
     return fail(401, "TOKEN_EXPIRED", "액세스 토큰이 만료되었습니다.");
   }
 
-  const data = loadData();
+  const data = await loadData();
   const user = getCurrentUser();
   const parts = splitPath(path);
 
-  // 장학금 이름만 조회
-  if (
-    method === "GET" &&
-    parts.length === 2 &&
-    parts[0] === "scholarships" &&
-    parts[1] === "names"
-  ) {
-    return respond(200, { items: SCHOLARSHIPS });
+  if (parts[0] === "scholarships") {
+    // /scholarships
+    if (parts.length === 1 && method === "GET") {
+      return handleScholarshipList(data, user, query);
+    }
+
+    // /scholarships/names
+    if (parts.length === 2 && parts[1] === "names" && method === "GET") {
+      return handleScholarshipNames(data);
+    }
+
+    // /scholarships/{id}
+    if (parts.length === 2 && method === "GET") {
+      return handleScholarshipGet(data, user, parts[1] * 1);
+    }
+
+    // /scholarships/{id}/bookmark
+    if (parts.length === 3 && parts[2] === "bookmark") {
+      if (method === "POST") {
+        return handleBookmarkAdd(data, user, parts[1] * 1);
+      }
+
+      if (method === "DELETE") {
+        return handleBookmarkRemove(data, user, parts[1] * 1);
+      }
+    }
   }
 
   if (parts[0] === "reviews") {

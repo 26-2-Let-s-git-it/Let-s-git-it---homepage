@@ -15,6 +15,9 @@ export const API_PATHS = {
   review: (id) => `/reviews/${id}`, // 후기 조회, 수정, 삭제
   comments: (reviewId) => `/reviews/${reviewId}/comments`, // 댓글 조회, 등록
   comment: (reviewId, commentId) => `/reviews/${reviewId}/comments/${commentId}`, // 댓글 수정, 삭제
+  scholarships: "/scholarships", // 장학금 목록 조회
+  scholarship: (id) => `/scholarships/${id}`, // 장학금 상세 조회
+  bookmark: (scholarshipId) => `/scholarships/${scholarshipId}/bookmark`, // 북마크 등록, 해제
   scholarshipNames: "/scholarships/names", // 장학금 이름만 조회
 };
 
