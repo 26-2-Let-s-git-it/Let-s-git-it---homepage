@@ -1,0 +1,61 @@
+*, *::before, *::after { box-sizing: border-box; }
+img, video { max-width: 100%; height: auto; display: block; }
+
+.scholarship-home {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+#scholarship-search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+#scholarship-search-form label { width: 100%; }
+#scholarship-search-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+.filter-group label { display: block; }
+.filter-group--keyword input { width: 100%; }
+
+.scholarship-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+.scholarship-card {
+  border: 1px solid #ddd;
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+.scholarship-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+
+@media (min-width: 768px) {
+  .filter-grid,
+  .scholarship-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+@media (min-width: 1024px) {
+  .filter-grid,
+  .scholarship-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
