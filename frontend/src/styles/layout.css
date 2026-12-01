@@ -1,3 +1,4 @@
+/* 공통 페이지 컨테이너 */
 .page-container {
   width: 100%;
   max-width: var(--container-max, 1200px);
@@ -5,12 +6,7 @@
   padding-inline: var(--space-4, 16px);
 }
 
-.scholarship-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-6, 24px);
-}
-
+/* 공통 페이지 섹션 */
 .page-section {
   padding-block: var(--space-6, 24px);
 }
