@@ -110,3 +110,23 @@
   background-color: var(--color-primary, #2e7d32);
   color: var(--color-surface, #ffffff);
 }
+
+/* 선택된 필터 강조 */
+.filter-group label:has(input[type="checkbox"]:checked),
+.filter-group label.is-selected {
+  color: var(--color-primary, #2e7d32);
+  font-weight: var(--font-weight-semibold, 600);
+}
+
+/* 선택된 필터 태그 */
+#active-filters li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1, 4px);
+  padding: 2px var(--space-2, 8px);
+  font-size: 11px;
+  color: var(--color-text-secondary, #6b7280);
+  background-color: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: var(--radius-sm, 6px);
+}
