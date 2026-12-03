@@ -1,0 +1,125 @@
+/* 로그인 페이지 CSS */
+
+/* 로그인 페이지 전체 영역 */
+.login-page {
+  min-height: calc(100vh - 64px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px 72px;
+  background-color: var(--color-surface, #ffffff);
+}
+
+/* 로그인 카드 */
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 44px 48px;
+  background-color: #dcdedd;
+  border-radius: var(--radius-sm, 4px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.login-title {
+  margin: 0 0 28px;
+  font-size: 32px;
+  font-weight: var(--font-weight-bold, 700);
+  line-height: 1.25;
+  text-align: center;
+  color: var(--color-text-primary, #111827);
+}
+
+.login-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 라벨 (숨김 처리) */
+.login-field label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.login-field input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: 2px;
+  background-color: var(--color-surface, #ffffff);
+  font-size: var(--font-size-sm, 14px);
+  color: var(--color-text-primary, #111827);
+  outline: none;
+}
+
+.login-field input::placeholder {
+  color: var(--color-text-muted, #9ca3af);
+}
+
+.login-field input:focus {
+  border-color: var(--color-primary, #2e7d32);
+}
+
+/* 로그인 에러 메시지 */
+.login-error {
+  margin: 0;
+  font-size: var(--font-size-xs, 12px);
+  font-weight: 600;
+  text-align: center;
+  color: #dc2626;
+}
+
+.login-submit-button {
+  width: 148px;
+  align-self: center;
+  margin-top: 10px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 2px;
+  background-color: var(--color-primary, #2e7d32);
+  color: var(--color-surface, #ffffff);
+  font-size: var(--font-size-sm, 14px);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.login-submit-button:hover {
+  background-color: #256628;
+}
+
+/* 회원가입 링크 */
+.login-signup-link {
+  width: 148px;
+  margin-top: 10px;
+  padding: 10px 16px;
+  border-radius: 2px;
+  background-color: var(--color-surface, #ffffff);
+  color: var(--color-text-primary, #111827);
+  font-size: var(--font-size-sm, 14px);
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.login-signup-link:hover {
+  background-color: #f3f4f6;
+}
