@@ -14,7 +14,6 @@ public record PageResponse<T>(
         return new PageResponse<>(
                 page.getContent(),
                 page.getNumber()+1,
-                page.getSize(),
                 page.getTotalPages(),
                 page.getTotalElements()
         );

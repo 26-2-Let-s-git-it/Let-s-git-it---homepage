@@ -32,7 +32,7 @@ public record ReviewSummaryResponse(
         return content.length() <= PREVIEW_LENGTH ? content : content.substring(0, PREVIEW_LENGTH);
     }
 
-    private static OffsetDatetime toKst(LocalDateTime time) {
-        return time.atZone(KST).toOffsetDatetime().truncatedTo(ChronoUnit.SECONDS);
+    private static OffsetDateTime toKst(LocalDateTime time) {
+        return time.atZone(KST).toOffsetDateTime().truncatedTo(ChronoUnit.SECONDS);
     }
 }
