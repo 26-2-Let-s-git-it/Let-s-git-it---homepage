@@ -1,0 +1,210 @@
+/* 리뷰 리스트 페이지 */
+
+.review-home {
+  max-width: var(--container-max, 1080px);
+  margin: 0 auto;
+  padding: 28px 24px 72px;
+  color: var(--color-text-primary, #111827);
+}
+
+/* 상단 제목 및 검색창 (기존 검색창 패턴 재활용) */
+.review-search {
+  margin-bottom: 18px;
+}
+
+#review-title {
+  margin: 0 0 22px;
+  font-size: 32px;
+  font-weight: var(--font-weight-bold, 700);
+  line-height: 1.25;
+  text-align: center;
+  color: var(--color-text-primary, #111827);
+}
+
+#review-search-form {
+  display: flex;
+  align-items: stretch;
+  max-width: 560px;
+  margin: 0 auto;
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: 2px;
+  background-color: var(--color-surface, #ffffff);
+  overflow: hidden;
+}
+
+#review-keyword {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 0;
+  font-size: var(--font-size-sm, 14px);
+  color: var(--color-text-primary, #111827);
+  background-color: transparent;
+  outline: none;
+}
+
+#review-keyword::placeholder {
+  color: var(--color-text-muted, #9ca3af);
+}
+
+#review-search-form button[type="submit"] {
+  width: 46px;
+  border: 0;
+  border-left: 1px solid var(--color-border, #d1d5db);
+  background-color: #d1d5db;
+  color: var(--color-primary, #2e7d32);
+  font-size: 20px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease;
+}
+
+#review-search-form button[type="submit"]:hover {
+  background-color: #c4c9d0;
+}
+
+/* 글쓰기 버튼 영역 */
+.review-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+.review-write-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 16px;
+  background-color: #d1d5db;
+  color: var(--color-text-primary, #111827);
+  font-size: var(--font-size-xs, 12px);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 2px;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.review-write-link:hover {
+  background-color: var(--color-primary, #2e7d32);
+  color: var(--color-surface, #ffffff);
+}
+
+/* 리뷰 목록 회색 컨테이너 */
+.review-results {
+  padding: 20px 24px 24px;
+  background-color: #dcdedd;
+  border-radius: var(--radius-sm, 4px);
+}
+
+/* 검색 결과 없음 상태 */
+#review-empty-message {
+  margin: 0;
+  min-height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: var(--font-size-sm, 14px);
+  font-weight: 600;
+  color: var(--color-text-primary, #111827);
+}
+
+/* 리뷰 리스트 및 개별 아이템 */
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.review-item {
+  position: relative;
+  padding: 12px 16px;
+  background-color: var(--color-surface, #ffffff);
+  border: 1px solid #9ca3af;
+  border-radius: 2px;
+}
+
+.review-item__title {
+  margin: 0 0 4px;
+  padding-right: 140px;
+  font-size: 16px;
+  font-weight: var(--font-weight-bold, 700);
+  line-height: 1.35;
+}
+
+.review-item__link {
+  color: var(--color-text-primary, #111827);
+  text-decoration: none;
+}
+
+.review-item__link:hover {
+  color: var(--color-primary, #2e7d32);
+  text-decoration: underline;
+}
+
+.review-item__scholarship {
+  margin: 0;
+  padding-right: 140px;
+  font-size: var(--font-size-xs, 12px);
+  line-height: 1.4;
+  color: #4b5563;
+}
+
+.review-item__meta {
+  position: absolute;
+  right: 16px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #4b5563;
+}
+
+/* 페이지네이션 */
+.review-pagination {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.review-pagination__numbers {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.review-pagination__prev,
+.review-pagination__next,
+.review-pagination__number {
+  border: 0;
+  background: transparent;
+  padding: 4px 6px;
+  font-size: 14px;
+  color: #6b7280;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.review-pagination__prev:disabled,
+.review-pagination__next:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.review-pagination__number[aria-current="page"] {
+  color: var(--color-text-primary, #111827);
+  font-weight: var(--font-weight-bold, 700);
+}
+
+.review-pagination__number:hover:not([aria-current="page"]),
+.review-pagination__prev:hover:not(:disabled),
+.review-pagination__next:hover:not(:disabled) {
+  color: var(--color-primary, #2e7d32);
+}
