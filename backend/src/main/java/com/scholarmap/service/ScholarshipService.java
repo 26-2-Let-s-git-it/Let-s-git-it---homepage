@@ -68,10 +68,13 @@ public class ScholarshipService {
     private OffsetDateTime toOffset(LocalDateTime time) {
         return time == null ? null : time.atZone(SEOUL).toOffsetDateTime();
     }
-    public ScholarshipListResponse getList(Long userId) {
+    public ScholarshipListResponse getList(Long userId, String keyword, Boolean recruiting) {
         LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
+        LocalDateTime now = LocalDateTime.now(SEOUL);
         Set<Long> bookmarked = userId == null ? Set.of() : new HashSet<>(bookmarkRepository.findScholarshipIdsByUserId(userId));
+
         List<ScholarshipListResponse.Item> items = scholarshipRepository.findAll().stream()
+                .filter(s -> matches(s, keyword, recruiting, now))
                 .map(s -> {
                     LocalDate endDate = s.getEndAt() == null ? null : s.getEndAt().toLocalDate();
                     Integer dDay = endDate == null ? null : (int) ChronoUnit.DAYS.between(today, endDate);
@@ -106,5 +109,25 @@ public class ScholarshipService {
         } catch (DateTimeParseException ignored) {
         }
         return null;
+    }
+
+    private boolean matches(Scholarship s, String keyword, Boolean recruiting, LocalDateTime now) {
+        if (keyword != null && !keyword.isBlank()) {
+            String k = keyword.trim().toLowerCase();
+            boolean nameHit = s.getName() != null && s.getName().toLowerCase().contains(k);
+            boolean orgHit = s.getOrganizationName() != null && s.getOrganizationName().toLowerCase().contains(k);
+            if (!nameHit && !orgHit) {
+                return false;
+            }
+        }
+        if (Boolean.TRUE.equals(recruiting)) {
+            if (s.getEndAt() == null || now.isAfter(s.getEndAt())) {
+                return false;
+            }
+            if (s.getStartAt() != null && now.isBefore(s.getStartAt())) {
+                return false;
+            }
+        }
+        return true;
     }
 }
