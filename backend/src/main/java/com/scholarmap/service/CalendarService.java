@@ -24,6 +24,9 @@ import com.scholarmap.repository.BookmarkRepository;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.scholarmap.exception.CustomException;
+import com.scholarmap.exception.ErrorCode;
+
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -36,7 +39,7 @@ public class CalendarService {
 
     public CalendarResponse getCalendar(int year, int month, Long userId) {
         if (month < 1 || month > 12) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "월은 1~12 사이여야 합니다.");
+            throw new CustomException(ErrorCode.INVALID_INPUT);
         }
 
         YearMonth ym = YearMonth.of(year, month);

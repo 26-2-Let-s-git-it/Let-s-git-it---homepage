@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.scholarmap.dto.response.ScholarshipListResponse;
 import com.scholarmap.config.jwt.JwtProvider;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequiredArgsConstructor
@@ -25,8 +26,10 @@ public class ScholarshipController {
 
     @GetMapping("/scholarships")
     public ScholarshipListResponse getList(
-            @RequestHeader(value = "Authorization", required = false) String authorization) {
-        return scholarshipService.getList(jwtProvider.getUserIdOrNull(authorization));
+            @RequestHeader(value = "Authorization", required = false) String authorization,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Boolean recruiting) {
+        return scholarshipService.getList(jwtProvider.getUserIdOrNull(authorization), keyword, recruiting);
     }
 
     @GetMapping("/scholarships/{scholarshipId}")
