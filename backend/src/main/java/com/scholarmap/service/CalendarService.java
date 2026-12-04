@@ -20,6 +20,10 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import com.scholarmap.repository.BookmarkRepository;
+import java.util.HashSet;
+import java.util.Set;
+
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -28,8 +32,9 @@ public class CalendarService {
     private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
 
     private final ScholarshipRepository scholarshipRepository;
+    private final BookmarkRepository bookmarkRepository;
 
-    public CalendarResponse getCalendar(int year, int month) {
+    public CalendarResponse getCalendar(int year, int month, Long userId) {
         if (month < 1 || month > 12) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "월은 1~12 사이여야 합니다.");
         }
@@ -39,15 +44,16 @@ public class CalendarService {
         LocalDateTime nextMonthStart = ym.plusMonths(1).atDay(1).atStartOfDay();
 
         List<CalendarResponse.Item> items = new ArrayList<>();
+        Set<Long> bookmarked = userId == null ? Set.of() : new HashSet<>(bookmarkRepository.findScholarshipIdsByUserId(userId));
         for (Scholarship s : scholarshipRepository.findAll()) {
             // 1) 모집 기간 일정
-            addIfInMonth(items, s, "모집", s.getStartAt(), s.getEndAt(), monthStart, nextMonthStart);
+            addIfInMonth(items, s, "모집", s.getStartAt(), s.getEndAt(), monthStart, nextMonthStart, bookmarked);
 
             // 2) 선발 절차 일정 (서류 심사, 면접, 결과 발표 ...)
             if (s.getProcedure() == null) continue;
             for (ScholarshipProcedure p : s.getProcedure()) {
                 addIfInMonth(items, s, p.step(), parse(p.startAt()), parse(p.endAt()),
-                        monthStart, nextMonthStart);
+                        monthStart, nextMonthStart, bookmarked);
             }
         }
 
@@ -58,7 +64,7 @@ public class CalendarService {
     /** 이 일정이 해당 월과 겹치면 목록에 추가 */
     private void addIfInMonth(List<CalendarResponse.Item> items, Scholarship s, String step,
                               LocalDateTime start, LocalDateTime end,
-                              LocalDateTime monthStart, LocalDateTime nextMonthStart) {
+                              LocalDateTime monthStart, LocalDateTime nextMonthStart, Set<Long> bookmarked) {
         LocalDateTime from = (start != null) ? start : end;
         LocalDateTime to = (end != null) ? end : start;
         if (from == null || to == null) return; // 날짜가 없는 일정은 건너뜀
@@ -71,7 +77,7 @@ public class CalendarService {
                     step,
                     start == null ? null : start.atZone(SEOUL).toOffsetDateTime(),
                     to.atZone(SEOUL).toOffsetDateTime(),
-                    false // 북마크 계산은 로그인이 붙은 뒤 2단계에서
+                    bookmarked.contains(s.getId())
             ));
         }
     }

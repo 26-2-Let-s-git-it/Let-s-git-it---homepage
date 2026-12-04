@@ -8,12 +8,15 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 import com.scholarmap.dto.response.ScholarshipListResponse;
+import com.scholarmap.config.jwt.JwtProvider;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 @RestController
 @RequiredArgsConstructor
 public class ScholarshipController {
 
     private final ScholarshipService scholarshipService;
+    private final JwtProvider jwtProvider;
 
     @GetMapping("/scholarships/options")
     public ScholarshipOptionsResponse getOptions() {
@@ -21,12 +24,15 @@ public class ScholarshipController {
     }
 
     @GetMapping("/scholarships")
-    public ScholarshipListResponse getList() {
-        return scholarshipService.getList();
+    public ScholarshipListResponse getList(
+            @RequestHeader(value = "Authorization", required = false) String authorization) {
+        return scholarshipService.getList(jwtProvider.getUserIdOrNull(authorization));
     }
 
     @GetMapping("/scholarships/{scholarshipId}")
-    public ScholarshipDetailResponse getDetail(@PathVariable Long scholarshipId) {
-        return scholarshipService.getDetail(scholarshipId);
+    public ScholarshipDetailResponse getDetail(
+            @RequestHeader(value = "Authorization", required = false) String authorization,
+            @PathVariable Long scholarshipId) {
+        return scholarshipService.getDetail(scholarshipId, jwtProvider.getUserIdOrNull(authorization));
     }
 }
