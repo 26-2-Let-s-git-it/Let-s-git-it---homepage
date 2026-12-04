@@ -7,7 +7,7 @@ import com.scholarmap.entity.User;
 import com.scholarmap.exception.CustomException;
 import com.scholarmap.exception.ErrorCode;
 import com.scholarmap.repository.UserRepository;
-import lombok.Rcurl -X POST http://localhost:8080/users -H "Content-Type: application/json" -d '{"loginId":"scholar01","password":"password123!","nickname":"scholar"}'equiredArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
