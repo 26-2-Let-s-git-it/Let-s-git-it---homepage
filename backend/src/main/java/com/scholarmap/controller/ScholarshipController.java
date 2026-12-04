@@ -1,6 +1,7 @@
 package com.scholarmap.controller;
 
 import com.scholarmap.dto.response.ScholarshipDetailResponse;
+import com.scholarmap.dto.response.ScholarshipOptionsResponse;
 import com.scholarmap.service.ScholarshipService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,6 +13,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class ScholarshipController {
 
     private final ScholarshipService scholarshipService;
+
+    @GetMapping("/scholarships/options")
+    public ScholarshipOptionsResponse getOptions() {
+        return scholarshipService.getOptions();
+    }
 
     @GetMapping("/scholarships/{scholarshipId}")
     public ScholarshipDetailResponse getDetail(@PathVariable Long scholarshipId) {

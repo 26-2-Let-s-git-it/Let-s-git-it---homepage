@@ -1,6 +1,7 @@
 package com.scholarmap.service;
 
 import com.scholarmap.dto.response.ScholarshipDetailResponse;
+import com.scholarmap.dto.response.ScholarshipOptionsResponse;
 import com.scholarmap.entity.Scholarship;
 import com.scholarmap.exception.CustomException;
 import com.scholarmap.exception.ErrorCode;
@@ -55,7 +56,12 @@ public class ScholarshipService {
                 false // 북마크 계산은 로그인이 붙은 뒤에
         );
     }
-
+    public ScholarshipOptionsResponse getOptions() {
+        List<ScholarshipOptionsResponse.Item> items = scholarshipRepository.findAll().stream()
+                .map(s -> new ScholarshipOptionsResponse.Item(s.getId(), s.getName()))
+                .toList();
+        return new ScholarshipOptionsResponse(items);
+    }
     private OffsetDateTime toOffset(LocalDateTime time) {
         return time == null ? null : time.atZone(SEOUL).toOffsetDateTime();
     }
