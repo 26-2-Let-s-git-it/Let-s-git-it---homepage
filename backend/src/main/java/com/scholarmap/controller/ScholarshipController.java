@@ -1,5 +1,6 @@
 package com.scholarmap.controller;
 
+import java.util.List;
 import com.scholarmap.dto.response.ScholarshipDetailResponse;
 import com.scholarmap.dto.response.ScholarshipOptionsResponse;
 import com.scholarmap.service.ScholarshipService;
@@ -28,8 +29,13 @@ public class ScholarshipController {
     public ScholarshipListResponse getList(
             @RequestHeader(value = "Authorization", required = false) String authorization,
             @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) Boolean recruiting) {
-        return scholarshipService.getList(jwtProvider.getUserIdOrNull(authorization), keyword, recruiting);
+            @RequestParam(required = false) Boolean recruiting,
+            @RequestParam(required = false) String organization,
+            @RequestParam(required = false) List<Integer> grades,
+            @RequestParam(required = false) List<String> categories,
+            @RequestParam(required = false) Integer amount) {
+        return scholarshipService.getList(jwtProvider.getUserIdOrNull(authorization),
+                keyword, recruiting, organization, grades, categories, amount);
     }
 
     @GetMapping("/scholarships/{scholarshipId}")

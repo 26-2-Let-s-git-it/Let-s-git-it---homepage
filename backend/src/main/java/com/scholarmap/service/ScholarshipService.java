@@ -68,13 +68,22 @@ public class ScholarshipService {
     private OffsetDateTime toOffset(LocalDateTime time) {
         return time == null ? null : time.atZone(SEOUL).toOffsetDateTime();
     }
-    public ScholarshipListResponse getList(Long userId, String keyword, Boolean recruiting) {
+    public ScholarshipListResponse getList(Long userId, String keyword, Boolean recruiting,
+                                           String organization, List<Integer> grades,
+                                           List<String> categories, Integer amount) {
         LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
         LocalDateTime now = LocalDateTime.now(SEOUL);
+        if (grades != null) {
+            for (Integer g : grades) {
+                if (g == null || g < 1 || g > 4) {
+                    throw new CustomException(ErrorCode.INVALID_INPUT);
+                }
+            }
+        }
         Set<Long> bookmarked = userId == null ? Set.of() : new HashSet<>(bookmarkRepository.findScholarshipIdsByUserId(userId));
 
         List<ScholarshipListResponse.Item> items = scholarshipRepository.findAll().stream()
-                .filter(s -> matches(s, keyword, recruiting, now))
+                .filter(s -> matches(s, keyword, recruiting, organization, grades, categories, amount, now))
                 .map(s -> {
                     LocalDate endDate = s.getEndAt() == null ? null : s.getEndAt().toLocalDate();
                     Integer dDay = endDate == null ? null : (int) ChronoUnit.DAYS.between(today, endDate);
@@ -111,7 +120,9 @@ public class ScholarshipService {
         return null;
     }
 
-    private boolean matches(Scholarship s, String keyword, Boolean recruiting, LocalDateTime now) {
+    private boolean matches(Scholarship s, String keyword, Boolean recruiting,
+                            String organization, List<Integer> grades,
+                            List<String> categories, Integer amount, LocalDateTime now) {
         if (keyword != null && !keyword.isBlank()) {
             String k = keyword.trim().toLowerCase();
             boolean nameHit = s.getName() != null && s.getName().toLowerCase().contains(k);
@@ -128,6 +139,35 @@ public class ScholarshipService {
                 return false;
             }
         }
+
+        if (organization != null && !organization.isBlank()) {
+            if (s.getOrganizationName() == null
+                    || !s.getOrganizationName().toLowerCase().contains(organization.trim().toLowerCase())) {
+                return false;
+            }
+        }
+        if (grades != null && !grades.isEmpty() && s.getGrades() != null && !s.getGrades().isEmpty()) {
+            boolean hit = s.getGrades().stream().map(String::valueOf)
+                    .anyMatch(g -> grades.stream().map(String::valueOf).anyMatch(g::equals));
+            if (!hit) {
+                return false;
+            }
+        }
+        if (categories != null && !categories.isEmpty()) {
+            if (s.getCategories() == null) {
+                return false;
+            }
+            boolean hit = s.getCategories().stream().map(String::valueOf).anyMatch(categories::contains);
+            if (!hit) {
+                return false;
+            }
+        }
+        if (amount != null) {
+            if (s.getAmount() == null || s.getAmount() < amount) {
+                return false;
+            }
+        }
+
         return true;
     }
 }
