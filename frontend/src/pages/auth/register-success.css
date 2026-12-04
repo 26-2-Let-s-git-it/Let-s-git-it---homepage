@@ -1,0 +1,70 @@
+/* 회원가입 성공 페이지 CSS */
+
+/* 전체 페이지 레이아웃 */
+.register-success-page {
+  min-height: calc(100vh - 64px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px 72px;
+  background-color: var(--color-surface, #ffffff);
+}
+
+/*  회원가입 완료 카드 */
+.register-success-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 48px 40px;
+  background-color: #dcdedd;
+  border-radius: var(--radius-sm, 4px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.register-success-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 22px;
+  color: #4f67d6;
+}
+
+/* 안내 문구 */
+.register-success-title {
+  margin: 0 0 14px;
+  font-size: 32px;
+  font-weight: var(--font-weight-bold, 700);
+  line-height: 1.25;
+  color: var(--color-text-primary, #111827);
+}
+
+/* 회원가입 성공 메시지 */
+.register-success-message {
+  margin: 0 0 28px;
+  font-size: var(--font-size-sm, 14px);
+  line-height: 1.5;
+  color: var(--color-text-primary, #111827);
+}
+
+/* 로그인 이동 버튼 */
+.register-success-login-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 196px;
+  padding: 10px 20px;
+  border-radius: 2px;
+  background-color: var(--color-primary, #2e7d32);
+  color: var(--color-surface, #ffffff);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.register-success-login-link:hover {
+  background-color: #256628;
+}
