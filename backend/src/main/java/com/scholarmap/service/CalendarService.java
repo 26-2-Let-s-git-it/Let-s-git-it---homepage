@@ -37,7 +37,7 @@ public class CalendarService {
     private final ScholarshipRepository scholarshipRepository;
     private final BookmarkRepository bookmarkRepository;
 
-    public CalendarResponse getCalendar(int year, int month, Long userId) {
+    public CalendarResponse getCalendar(int year, int month, Long userId, Boolean bookmarkedOnly) {
         if (month < 1 || month > 12) {
             throw new CustomException(ErrorCode.INVALID_INPUT);
         }
@@ -48,7 +48,16 @@ public class CalendarService {
 
         List<CalendarResponse.Item> items = new ArrayList<>();
         Set<Long> bookmarked = userId == null ? Set.of() : new HashSet<>(bookmarkRepository.findScholarshipIdsByUserId(userId));
+        boolean onlyBookmarked = Boolean.TRUE.equals(bookmarkedOnly);
+        if (onlyBookmarked && userId == null) {
+            throw new CustomException(ErrorCode.UNAUTHORIZED);
+        }
         for (Scholarship s : scholarshipRepository.findAll()) {
+
+            if (onlyBookmarked && !bookmarked.contains(s.getId())) {
+                continue;
+            }
+
             // 1) 모집 기간 일정
             addIfInMonth(items, s, "모집", s.getStartAt(), s.getEndAt(), monthStart, nextMonthStart, bookmarked);
 
