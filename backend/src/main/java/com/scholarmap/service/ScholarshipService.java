@@ -17,7 +17,9 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.List;
-
+import com.scholarmap.repository.BookmarkRepository;
+import java.util.HashSet;
+import java.util.Set;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -26,8 +28,8 @@ public class ScholarshipService {
     private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
 
     private final ScholarshipRepository scholarshipRepository;
-
-    public ScholarshipDetailResponse getDetail(Long scholarshipId) {
+    private final BookmarkRepository bookmarkRepository;
+    public ScholarshipDetailResponse getDetail(Long scholarshipId, Long userId) {
         Scholarship s = scholarshipRepository.findById(scholarshipId)
                 .orElseThrow(() -> new CustomException(ErrorCode.SCHOLARSHIP_NOT_FOUND));
 
@@ -54,7 +56,7 @@ public class ScholarshipService {
                 steps,
                 s.getAdditionalInfo(),
                 s.getApplyUrl(),
-                false // 북마크 계산은 로그인이 붙은 뒤에
+                userId != null && bookmarkRepository.existsByUserIdAndScholarshipId(userId, scholarshipId)
         );
     }
     public ScholarshipOptionsResponse getOptions() {
@@ -66,8 +68,9 @@ public class ScholarshipService {
     private OffsetDateTime toOffset(LocalDateTime time) {
         return time == null ? null : time.atZone(SEOUL).toOffsetDateTime();
     }
-    public ScholarshipListResponse getList() {
+    public ScholarshipListResponse getList(Long userId) {
         LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
+        Set<Long> bookmarked = userId == null ? Set.of() : new HashSet<>(bookmarkRepository.findScholarshipIdsByUserId(userId));
         List<ScholarshipListResponse.Item> items = scholarshipRepository.findAll().stream()
                 .map(s -> {
                     LocalDate endDate = s.getEndAt() == null ? null : s.getEndAt().toLocalDate();
@@ -81,7 +84,7 @@ public class ScholarshipService {
                             s.getAmount(),
                             endDate,
                             dDay,
-                            false
+                            bookmarked.contains(s.getId())
                     );
                 })
                 .toList();

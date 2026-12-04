@@ -65,4 +65,11 @@ public class JwtProvider {
             throw new CustomException(ErrorCode.INVALID_TOKEN);
         }
     }
+
+    public Long getUserIdOrNull(String authorization) {
+        if (authorization == null || authorization.isBlank()) {
+            return null;
+        }
+        return getUserId(authorization);
+    }
 }
