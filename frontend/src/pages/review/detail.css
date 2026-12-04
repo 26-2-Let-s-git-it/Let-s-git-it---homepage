@@ -68,9 +68,6 @@
   font-size: var(--font-size-xs, 12px);
   font-weight: 600;
   cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
 }
 
 /* 장학금 상세 */
@@ -172,9 +169,6 @@
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
 }
 
 /* 댓글 목록 */
