@@ -21,7 +21,9 @@ public class CalendarController {
     public CalendarResponse getCalendar(
             @RequestParam int year,
             @RequestParam int month,
+            @RequestParam(required = false) Boolean bookmarkedOnly,
             @RequestHeader(value = "Authorization", required = false) String authorization) {
-        return calendarService.getCalendar(year, month, jwtProvider.getUserIdOrNull(authorization));
+        return calendarService.getCalendar(year, month,
+                jwtProvider.getUserIdOrNull(authorization), bookmarkedOnly);
     }
 }
