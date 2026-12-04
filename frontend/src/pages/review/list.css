@@ -48,6 +48,7 @@
   color: var(--color-text-muted, #9ca3af);
 }
 
+/* 검색 버튼 */
 #review-search-form button[type="submit"] {
   width: 46px;
   border: 0;
@@ -66,7 +67,7 @@
   background-color: #c4c9d0;
 }
 
-/* 글쓰기 버튼 영역 */
+/* 후기 작성 버튼 영역 */
 .review-actions {
   display: flex;
   justify-content: flex-end;
@@ -89,19 +90,14 @@
     color 0.15s ease;
 }
 
-.review-write-link:hover {
-  background-color: var(--color-primary, #2e7d32);
-  color: var(--color-surface, #ffffff);
-}
-
-/* 리뷰 목록 회색 컨테이너 */
+/* 리뷰 목록 회색 박스 */
 .review-results {
   padding: 20px 24px 24px;
   background-color: #dcdedd;
   border-radius: var(--radius-sm, 4px);
 }
 
-/* 검색 결과 없음 */
+/* 검색 결과 없음 안내 메시지 */
 #review-empty-message {
   margin: 0;
   min-height: 280px;
@@ -114,7 +110,11 @@
   color: var(--color-text-primary, #111827);
 }
 
-/* 리뷰 리스트 및 개별 아이템 */
+[hidden] {
+  display: none !important;
+}
+
+/* 리뷰 리스트 */
 .review-list {
   display: flex;
   flex-direction: column;
