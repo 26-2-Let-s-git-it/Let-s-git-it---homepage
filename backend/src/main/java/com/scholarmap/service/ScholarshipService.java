@@ -9,11 +9,12 @@ import com.scholarmap.repository.ScholarshipRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.scholarmap.dto.response.ScholarshipListResponse;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
-import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 
@@ -65,7 +66,27 @@ public class ScholarshipService {
     private OffsetDateTime toOffset(LocalDateTime time) {
         return time == null ? null : time.atZone(SEOUL).toOffsetDateTime();
     }
-
+    public ScholarshipListResponse getList() {
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
+        List<ScholarshipListResponse.Item> items = scholarshipRepository.findAll().stream()
+                .map(s -> {
+                    LocalDate endDate = s.getEndAt() == null ? null : s.getEndAt().toLocalDate();
+                    Integer dDay = endDate == null ? null : (int) ChronoUnit.DAYS.between(today, endDate);
+                    return new ScholarshipListResponse.Item(
+                            s.getId(),
+                            s.getName(),
+                            s.getRequiredDocuments(),
+                            s.getEligibilities(),
+                            s.getHeadCount(),
+                            s.getAmount(),
+                            endDate,
+                            dDay,
+                            false
+                    );
+                })
+                .toList();
+        return new ScholarshipListResponse(items);
+    }
     /** 글자로 저장된 날짜를 날짜 타입으로 바꿈 (읽을 수 없으면 null) */
     private LocalDateTime parse(String text) {
         if (text == null || text.isBlank()) return null;
