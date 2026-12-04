@@ -10,6 +10,12 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Date;
 
+import com.scholarmap.exception.CustomException;
+import com.scholarmap.exception.ErrorCode;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
+
 @Component
 public class JwtProvider {
 
@@ -40,5 +46,23 @@ public class JwtProvider {
                 .expiration(new Date(now.getTime() + validMs))
                 .signWith(key)
                 .compact();
+    }
+
+    public Long getUserId(String authorization) {
+        if (authorization == null || !authorization.startsWith("Bearer ")) {
+            throw new CustomException(ErrorCode.UNAUTHORIZED);
+        }
+        String token = authorization.substring(7);
+        try {
+            Claims claims = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
+            if (!"access".equals(claims.get("type", String.class))) {
+                throw new CustomException(ErrorCode.INVALID_TOKEN);
+            }
+            return Long.valueOf(claims.getSubject());
+        } catch (ExpiredJwtException e) {
+            throw new CustomException(ErrorCode.TOKEN_EXPIRED);
+        } catch (JwtException | IllegalArgumentException e) {
+            throw new CustomException(ErrorCode.INVALID_TOKEN);
+        }
     }
 }
