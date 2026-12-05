@@ -1,11 +1,18 @@
 package com.scholarmap.controller;
 
+import com.scholarmap.dto.request.CommentCreateRequest;
 import com.scholarmap.dto.response.CommentListResponse;
+import com.scholarmap.dto.response.CommentResponse;
 import com.scholarmap.service.CommentService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -21,5 +28,17 @@ public class CommentController {
             @AuthenticationPrincipal Long loginUserId
     ){
         return commentService.getComments(reviewId, loginUserId);
+    }
+
+
+    /** 댓글 작성: POST /reviews/{reviewId}/comments */
+    @PostMapping("/reviews/{reviewId}/comments")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CommentResponse createComment(
+            @PathVariable Long reviewId,
+            @AuthenticationPrincipal Long loginUserId,
+            @Valid @RequestBody CommentCreateRequest request
+    ){
+        return commentService.createComment(reviewId, loginUserId, request);
     }
 }

@@ -1,11 +1,16 @@
 package com.scholarmap.service;
 
+import com.scholarmap.dto.request.CommentCreateRequest;
 import com.scholarmap.dto.response.CommentListResponse;
 import com.scholarmap.dto.response.CommentResponse;
+import com.scholarmap.entity.Comment;
+import com.scholarmap.entity.Review;
+import com.scholarmap.entity.User;
 import com.scholarmap.exception.CustomException;
 import com.scholarmap.exception.ErrorCode;
 import com.scholarmap.repository.CommentRepository;
 import com.scholarmap.repository.ReviewRepository;
+import com.scholarmap.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +24,7 @@ public class CommentService{
 
     private final CommentRepository commentRepository;
     private final ReviewRepository reviewRepository;
+    private final UserRepository userRepository;
 
     /** 후기의 댓글 목록 조회 */
     public CommentListResponse getComments(Long reviewId, Long loginUserId){
@@ -38,5 +44,36 @@ public class CommentService{
 
         //3. items로 감싸서 반환
         return new CommentListResponse(items);
+    }
+
+
+    /** 댓글 작성 */
+    @Transactional
+    public CommentResponse createComment(Long reviewId, Long loginUserId, CommentCreateRequest request){
+        //1. 로그인 확인
+        if (loginUserId==null){
+            throw new CustomException(ErrorCode.UNAUTHORIZED);
+        }
+
+        //2. 댓글을 달 후기 찾기
+        Review review=reviewRepository.findById(reviewId)
+                .orElseThrow(()->new CustomException(ErrorCode.REVIEW_NOT_FOUND));
+
+        //3. 작성자 찾기
+        User user = userRepository.findById(loginUserId)
+                .orElseThrow(()->new CustomException(ErrorCode.UNAUTHORIZED));
+
+        //4. 댓글 만들기
+        Comment comment =Comment.builder()
+                .review(review)
+                .user(user)
+                .content(request.content())
+                .build();
+
+        //5. DB에 저장
+        Comment saved=commentRepository.save(comment);
+
+        //6. 응답
+        return CommentResponse.of(saved, true);
     }
 }
