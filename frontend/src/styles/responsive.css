@@ -152,17 +152,14 @@
   padding: 20px 12px 40px;
 }
 .review-post__meta {
-  flex-direction: column;
   align-items: flex-start;
   gap: 8px;
 }
 .review-post__dates {
-  flex-direction: column;
   align-items: flex-start;
   gap: 4px;
 }
 .review-post__item {
-  flex-direction: column;
   align-items: flex-start;
   gap: 2px;
 }
