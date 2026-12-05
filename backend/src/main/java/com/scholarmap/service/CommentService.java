@@ -76,4 +76,26 @@ public class CommentService{
         //6. 응답
         return CommentResponse.of(saved, true);
     }
+
+
+    /** 댓글 삭제 */
+    @Transactional
+    public void deleteComment(Long commentId, Long loginUserId){
+        //1. 로그인 확인
+        if (loginUserId==null){
+            throw new CustomException(ErrorCode.UNAUTHORIZED);
+        }
+
+        //2. 댓글 찾기
+        Comment comment=commentRepository.findById(commentId)
+                .orElseThrow(()->new CustomException(ErrorCode.COMMENT_NOT_FOUND));
+
+        //3. 본인 댓글인지 확인
+        if (!comment.isWrittenBy(loginUserId)){
+            throw new CustomException(ErrorCode.FORBIDDEN);
+        }
+
+        //4. 삭제
+        commentRepository.delete(comment);
+    }
 }

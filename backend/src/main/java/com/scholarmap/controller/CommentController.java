@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -40,5 +41,16 @@ public class CommentController {
             @Valid @RequestBody CommentCreateRequest request
     ){
         return commentService.createComment(reviewId, loginUserId, request);
+    }
+
+
+    /** 댓글 삭제: DELETE /comments/{commentId} */
+    @DeleteMapping("/comments/{commentId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteComment(
+            @PathVariable Long commentId,
+            @AuthenticationPrincipal Long loginUserId
+    ){
+        commentService.deleteComment(commentId, loginUserId);
     }
 }
