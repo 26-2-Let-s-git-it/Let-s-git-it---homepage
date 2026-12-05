@@ -2,6 +2,7 @@ package com.scholarmap.service;
 
 import com.scholarmap.common.PageResponse;
 import com.scholarmap.dto.request.ReviewCreateRequest;
+import com.scholarmap.dto.request.ReviewUpdateRequest;
 import com.scholarmap.dto.response.ReviewDetailResponse;
 import com.scholarmap.dto.response.ReviewSummaryResponse;
 import com.scholarmap.entity.Review;
@@ -84,7 +85,7 @@ public class ReviewService{
         }
 
         //4. 2026-08 -> 2026-08-01
-        LocalDate appliedDate=YearMonth.parse(request.appliedDate()).atDay(1);
+        LocalDate appliedDate=toAppliedDate(request.appliedDate());
 
         //5. 후기 엔티티 만들기
         Review review=Review.builder()
@@ -103,5 +104,63 @@ public class ReviewService{
 
         //7. 응답
         return ReviewDetailResponse.of(saved, true);
+    }
+
+
+    /** 후기 수정 */
+    @Transactional
+    public ReviewDetailResponse updateReview(Long reviewId, Long loginUserId, ReviewUpdateRequest request) {
+        //1. 로그인 확인
+        if (loginUserId==null){
+            throw new CustomException(ErrorCode.UNAUTHORIZED);
+        }
+
+        //2. 후기 찾기
+        Review review=reviewRepository.findWithUserById(reviewId)
+                .orElseThrow(()->new CustomException(ErrorCode.REVIEW_NOT_FOUND));
+
+        //3 본인 글인지 확인
+        if (!review.isWrittenBy(loginUserId)){
+            throw new CustomException(ErrorCode.FORBIDDEN);
+        }
+
+        //4. 보낸 값이 "빈 문자열"이면 거부
+        rejectIfBlank(request.title());
+        rejectIfBlank(request.content());
+
+        //5. 장학금 변경
+        if (request.scholarshipId() != null){
+            Scholarship scholarship =scholarshipRepository.findById(request.scholarshipId())
+                    .orElseThrow(()->new CustomException(ErrorCode.SCHOLARSHIP_NOT_FOUND));
+            review.changeScholarship(scholarship);
+        }else if (request.scholarshipName() != null){
+            rejectIfBlank(request.scholarshipName());
+            review.changeToCustomScholarship(request.scholarshipName().trim());
+        }
+
+        review.update(
+                request.title(),
+                request.content(),
+                toAppliedDate(request.appliedDate()),
+                request.applicantQualification(),
+                request.receivedAmount()
+        );
+
+        reviewRepository.flush();
+
+        return ReviewDetailResponse.of(review,true);
+    }
+
+
+    /** 값이 공백이면 INVALIDE_INPUT (null은 통과)*/
+    private void rejectIfBlank(String value){
+        if(value !=null && value.isBlank()){
+            throw new CustomException(ErrorCode.INVALID_INPUT);
+        }
+    }
+
+    /** "2026-08" -> 2026-08-01 */
+    private LocalDate toAppliedDate(String yearMonth){
+        return (yearMonth == null) ? null : YearMonth.parse(yearMonth).atDay(1);
     }
 }

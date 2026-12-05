@@ -2,6 +2,7 @@ package com.scholarmap.controller;
 
 import com.scholarmap.common.PageResponse;
 import com.scholarmap.dto.request.ReviewCreateRequest;
+import com.scholarmap.dto.request.ReviewUpdateRequest;
 import com.scholarmap.dto.response.ReviewDetailResponse;
 import com.scholarmap.dto.response.ReviewSummaryResponse;
 import com.scholarmap.service.ReviewService;
@@ -10,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -54,5 +56,16 @@ public class ReviewController {
             @Valid @RequestBody ReviewCreateRequest request
     ){
         return reviewService.createReview(loginUserId, request);
+    }
+
+
+    /** 후기 수정: PATCH /reviews/{reviewId} */
+    @PatchMapping("/{reviewId}")
+    public ReviewDetailResponse updateReview(
+            @PathVariable Long reviewId,
+            @AuthenticationPrincipal Long loginUserId,
+            @Valid @RequestBody ReviewUpdateRequest request
+    ){
+        return reviewService.updateReview(reviewId, loginUserId, request);
     }
 }
