@@ -10,6 +10,7 @@ import com.scholarmap.entity.Scholarship;
 import com.scholarmap.entity.User;
 import com.scholarmap.exception.CustomException;
 import com.scholarmap.exception.ErrorCode;
+import com.scholarmap.repository.CommentRepository;
 import com.scholarmap.repository.ReviewRepository;
 import com.scholarmap.repository.ScholarshipRepository;
 import com.scholarmap.repository.UserRepository;
@@ -32,6 +33,7 @@ public class ReviewService{
     private final ReviewRepository reviewRepository;
     private final UserRepository userRepository;
     private final ScholarshipRepository scholarshipRepository;
+    private final CommentRepository commentRepository;
 
     /** 후기 목록 조회 **/
     public PageResponse<ReviewSummaryResponse> getReviews(String keyword, Long scholarshipId, int page){
@@ -152,6 +154,32 @@ public class ReviewService{
     }
 
 
+    /** 후기 삭제 */
+    @Transactional
+    public void deleteReview(Long reviewId, Long loginUserId){
+        //1. 로그인 확인
+        if (loginUserId==null){
+            throw new CustomException(ErrorCode.UNAUTHORIZED);
+        }
+
+        //2. 후기 찾기
+        Review review=reviewRepository.findById(reviewId)
+                .orElseThrow(()->new CustomException(ErrorCode.REVIEW_NOT_FOUND));
+
+        //3. 본인 글인지 확인
+        if (!review.isWrittenBy(loginUserId)){
+            throw new CustomException(ErrorCode.FORBIDDEN);
+        }
+
+        //4. 이 후기에 달린 댓글을 먼저 전부 삭제
+        commentRepository.deleteAllByReviewId(reviewId);
+
+        //5. 그다음 후기 삭제
+        reviewRepository.delete(review);
+    }
+
+
+
     /** 값이 공백이면 INVALIDE_INPUT (null은 통과)*/
     private void rejectIfBlank(String value){
         if(value !=null && value.isBlank()){
@@ -163,4 +191,7 @@ public class ReviewService{
     private LocalDate toAppliedDate(String yearMonth){
         return (yearMonth == null) ? null : YearMonth.parse(yearMonth).atDay(1);
     }
+
+
+
 }

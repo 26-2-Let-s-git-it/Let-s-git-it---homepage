@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -67,5 +68,16 @@ public class ReviewController {
             @Valid @RequestBody ReviewUpdateRequest request
     ){
         return reviewService.updateReview(reviewId, loginUserId, request);
+    }
+
+
+    /** 후기 삭제: DELETE /reviews/{reviewId} */
+    @DeleteMapping("/{reviewId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteReview(
+            @PathVariable Long reviewId,
+            @AuthenticationPrincipal Long loginUserId
+    ){
+        reviewService.deleteReview(reviewId, loginUserId);
     }
 }
