@@ -1,6 +1,7 @@
 package com.scholarmap.service;
 
 import com.scholarmap.dto.request.CommentCreateRequest;
+import com.scholarmap.dto.request.CommentUpdateRequest;
 import com.scholarmap.dto.response.CommentListResponse;
 import com.scholarmap.dto.response.CommentResponse;
 import com.scholarmap.entity.Comment;
@@ -75,6 +76,34 @@ public class CommentService{
 
         //6. 응답
         return CommentResponse.of(saved, true);
+    }
+
+
+    /** 댓글 수정 */
+    @Transactional
+    public CommentResponse updateComment(Long commentId, Long loginUserId, CommentUpdateRequest request){
+        //1. 로그인 확인
+        if (loginUserId==null){
+            throw new CustomException(ErrorCode.UNAUTHORIZED);
+        }
+
+        //2. 댓글 찾기
+        Comment comment=commentRepository.findWithUserById(commentId)
+                .orElseThrow(()->new CustomException(ErrorCode.COMMENT_NOT_FOUND));
+
+        //3. 본인 댓글인지 확인
+        if (!comment.isWrittenBy(loginUserId)){
+            throw new CustomException(ErrorCode.FORBIDDEN);
+        }
+
+        //4. 내용 바꾸기
+        comment.update(request.content());
+
+        //5. 지금 바로 DB에 반영
+        commentRepository.flush();
+
+        //6. 응답
+        return CommentResponse.of(comment, true);
     }
 
 

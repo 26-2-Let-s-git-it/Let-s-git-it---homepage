@@ -1,6 +1,7 @@
 package com.scholarmap.controller;
 
 import com.scholarmap.dto.request.CommentCreateRequest;
+import com.scholarmap.dto.request.CommentUpdateRequest;
 import com.scholarmap.dto.response.CommentListResponse;
 import com.scholarmap.dto.response.CommentResponse;
 import com.scholarmap.service.CommentService;
@@ -10,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -41,6 +43,17 @@ public class CommentController {
             @Valid @RequestBody CommentCreateRequest request
     ){
         return commentService.createComment(reviewId, loginUserId, request);
+    }
+
+
+    /** 댓글 수정: PATCH /comments/{commentId} */
+    @PatchMapping("/comments/{commentId}")
+    public CommentResponse updateComment(
+            @PathVariable Long commentId,
+            @AuthenticationPrincipal Long loginUserId,
+            @Valid @RequestBody CommentUpdateRequest request
+    ){
+        return commentService.updateComment(commentId, loginUserId, request);
     }
 
 
