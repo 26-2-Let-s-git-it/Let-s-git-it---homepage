@@ -1,74 +1,369 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+/* Responsive CSS */
+
+/* Base = Mobile Phone */
+
+/* 공통 헤더 */
+.site-header__inner {
+  padding: 0 12px;
 }
-img,
-video {
-  max-width: 100%;
-  height: auto;
-  display: block;
+.site-nav {
+  gap: 8px;
 }
 
-.scholarship-home {
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 1rem;
+/* 홈 화면 */
+.home-page {
+  padding: 20px 12px 40px;
 }
 
-#scholarship-search-form {
-  display: flex;
+/* 장학금 상세 페이지 */
+.scholarship-detail {
+  padding: 20px 12px 40px;
+}
+#scholarship-detail-content {
+  padding: 18px 14px;
+}
+.scholarship-detail__header {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.scholarship-detail__actions {
   flex-wrap: wrap;
-  gap: 0.5rem;
 }
-#scholarship-search-form label {
+
+/* 오류 페이지 */
+.error-page {
+  padding: 24px 12px;
+}
+.error-card {
   width: 100%;
+  padding: 28px 20px;
 }
-#scholarship-search-form input {
+
+/* 캘린더 페이지 */
+.calendar-page {
+  padding: 16px 10px 40px;
+}
+.calendar-content {
+  overflow-x: auto;
+}
+.calendar-table {
+  min-width: 560px;
+}
+.calendar-day {
+  height: 84px;
+}
+.calendar-filters {
+  flex-wrap: wrap;
+}
+.calendar-filter-button {
   flex: 1;
   min-width: 0;
 }
 
-.filter-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
+/* 로그인 페이지 */
+.login-page {
+  padding: 28px 16px 48px;
 }
-.filter-group label {
-  display: block;
+.login-card {
+  width: 100%;
+  padding: 36px 24px;
 }
-.filter-group--keyword input {
+
+/* 회원가입 페이지 */
+.register-page {
+  padding: 20px 12px 40px;
+}
+.register-field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 0 8px;
+}
+.register-field > label {
+  flex: none;
+  padding-top: 0;
+}
+.register-input-group {
   width: 100%;
 }
+.agreement-row {
+  margin: 0 8px;
+  gap: 8px;
+}
+.register-actions {
+  padding: 0 8px;
+}
+.agreement-dialog {
+  padding: 18px 16px;
+}
+.agreement-dialog__content {
+  height: 260px;
+}
 
-.scholarship-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
+/* 회원가입 성공 페이지 */
+.register-success-page {
+  padding: 24px 16px 40px;
 }
-.scholarship-card {
-  border: 1px solid #ddd;
-  border-radius: 0.5rem;
-  padding: 1rem;
+.register-success-card {
+  width: 100%;
+  padding: 32px 20px;
 }
-.scholarship-card__header {
-  display: flex;
-  justify-content: space-between;
+.register-success-login-link {
+  width: 100%;
+  min-width: 0;
+}
+
+/* 리뷰 작성 페이지 */
+.review-write {
+  padding: 20px 14px 40px;
+}
+.review-write__field {
+  flex-direction: column;
+  gap: 6px;
+}
+.review-write__field > label {
+  padding-top: 0;
+}
+
+/* 리뷰 목록 페이지 */
+.review-home {
+  padding: 20px 12px 40px;
+}
+#review-search-form {
+  width: 100%;
+}
+.review-item__title,
+.review-item__scholarship {
+  padding-right: 0;
+}
+.review-item__meta {
+  position: static;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.review-pagination {
+  gap: 6px;
+}
+
+/* 리뷰 상세 페이지 */
+.review-detail {
+  padding: 20px 12px 40px;
+}
+.review-post__meta {
+  flex-direction: column;
   align-items: flex-start;
-  gap: 0.5rem;
+  gap: 8px;
 }
+.review-post__dates {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.review-post__item {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.review-post__actions {
+  flex-wrap: wrap;
+}
+.review-comment-form {
+  flex-direction: column;
+}
+#review-comment-input {
+  min-height: 80px;
+}
+#review-comment-add {
+  align-self: flex-end;
+}
+.review-comment__body {
+  padding-right: 0;
+}
+.review-comment__meta {
+  position: static;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+.review-delete-dialog {
+  padding: 18px 16px;
+}
+
+/* Tablet and up (768px 이상) */
 
 @media (min-width: 768px) {
-  .filter-grid,
-  .scholarship-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* 공통 헤더 */
+  .site-header__inner {
+    padding: 0 16px;
+  }
+  .site-nav {
+    gap: 12px;
+  }
+
+  /* 메인 페이지 */
+  .home-page {
+    padding: 24px 16px 48px;
+  }
+
+  /* 장학금 상세 페이지 */
+  .scholarship-detail {
+    padding: 24px 16px 48px;
+  }
+  #scholarship-detail-content {
+    padding: 24px 20px;
+  }
+  .scholarship-detail__actions {
+    flex-wrap: wrap;
+  }
+
+  /* 오류 페이지 */
+  .error-page {
+    padding: 32px 16px;
+  }
+  .error-card {
+    max-width: 440px;
+  }
+
+  /* 캘린더 페이지 */
+  .calendar-page {
+    padding: 24px 16px 48px;
+  }
+
+  /* 로그인 페이지 */
+  .login-page {
+    padding: 32px 20px 56px;
+  }
+
+  /* 회원가입 페이지 */
+  .register-page {
+    padding: 28px 24px 64px;
+  }
+  .register-field {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 0 12px;
+  }
+  .register-field > label {
+    flex: 0 0 150px;
+    padding-top: 7px;
+  }
+  .agreement-row {
+    margin: 0 12px;
+  }
+  .register-actions {
+    padding: 0 12px;
+  }
+
+  /* 회원가입 성공 페이지 */
+  .register-success-page {
+    padding: 40px 20px 72px;
+  }
+  .register-success-card {
+    max-width: 440px;
+    padding: 40px 32px;
+  }
+
+  /* 리뷰 작성 페이지 */
+  .review-write {
+    padding: 28px 24px 56px;
+  }
+  .review-write__field {
+    flex-direction: row;
+    gap: 12px;
+  }
+  .review-write__field > label {
+    flex: 0 0 130px;
+    padding-top: 7px;
+  }
+
+  /* 리뷰 목록 페이지 */
+  .review-home {
+    padding: 28px 24px 56px;
+  }
+
+  /* 리뷰 상세 페이지 */
+  .review-detail {
+    padding: 28px 24px 56px;
+  }
+  .review-post__meta {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .review-post__dates {
+    flex-direction: row;
+    flex-wrap: wrap;
   }
 }
 
+/* Desktop and up (1024px 이상) */
+
 @media (min-width: 1024px) {
-  .filter-grid,
-  .scholarship-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* 공통 헤더 */
+  .site-header__inner {
+    padding: 0 24px;
+  }
+  .site-nav {
+    gap: 20px;
+  }
+
+  /* 메인 페이지 */
+  .home-page {
+    padding: 32px 24px 64px;
+  }
+
+  /* 장학금 상세 페이지 */
+  .scholarship-detail {
+    padding: 32px 24px 64px;
+  }
+
+  /* 오류 페이지 */
+  .error-page {
+    padding: 40px 24px 72px;
+  }
+
+  /* 캘린더 페이지 */
+  .calendar-page {
+    padding: 32px 24px 64px;
+  }
+
+  /* 회원가입 페이지 */
+  .register-page {
+    padding: 28px 24px 80px;
+  }
+  .register-field {
+    gap: 16px;
+    padding: 0 18px;
+  }
+  .register-field > label {
+    flex-basis: 190px;
+  }
+  .agreement-row {
+    margin: 0 18px;
+  }
+  .register-actions {
+    padding: 0 18px;
+  }
+
+  /* 회원가입 성공 페이지 */
+  .register-success-card {
+    padding: 48px 40px;
+  }
+
+  /* 리뷰 작성 페이지 */
+  .review-write {
+    padding: 32px 24px 64px;
+  }
+
+  /* 리뷰 목록 페이지 */
+  .review-home {
+    padding: 32px 24px 64px;
+  }
+
+  /* 리뷰 상세 페이지 */
+  .review-detail {
+    padding: 32px 24px 64px;
   }
 }
