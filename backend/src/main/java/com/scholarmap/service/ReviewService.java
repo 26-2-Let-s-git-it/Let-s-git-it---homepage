@@ -1,6 +1,7 @@
 package com.scholarmap.service;
 
 import com.scholarmap.common.PageResponse;
+import com.scholarmap.dto.response.ReviewDetailResponse;
 import com.scholarmap.dto.response.ReviewSummaryResponse;
 import com.scholarmap.exception.CustomException;
 import com.scholarmap.exception.ErrorCode;
@@ -10,6 +11,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.scholarmap.dto.response.ReviewDetailResponse;
+import com.scholarmap.entity.Review;
 
 @Service
 @RequiredArgsConstructor
@@ -33,5 +36,19 @@ public class ReviewService{
                 .map(ReviewSummaryResponse::from);
 
         return PageResponse.from(result);
+    }
+
+
+    /** 후기 상세 조회 (loginUserId: 로그인 안 했으면 null) */
+    public ReviewDetailResponse getReview(Long reviewId, Long loginUserId) {
+        // 1. 후기 찾기 → 없으면 404 REVIEW_NOT_FOUND
+        Review review = reviewRepository.findWithUserById(reviewId)
+                .orElseThrow(() -> new CustomException(ErrorCode.REVIEW_NOT_FOUND));
+
+        // 2. 내 글인지 계산: 로그인했고 + 작성자 id가 내 id와 같으면 true
+        boolean isMine = loginUserId != null && review.isWrittenBy(loginUserId);
+
+        // 3. 응답 모양으로 변환
+        return ReviewDetailResponse.of(review, isMine);
     }
 }

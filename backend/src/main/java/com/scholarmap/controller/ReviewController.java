@@ -8,6 +8,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import com.scholarmap.dto.response.ReviewDetailResponse;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.PathVariable;
 
 @RestController
 @RequiredArgsConstructor
@@ -24,5 +27,15 @@ public class ReviewController {
             @RequestParam(defaultValue="1") int page
     ){
         return reviewService.getReviews(keyword, scholarshipId, page);
+    }
+
+
+    /** 후기 상세 조회: GET /reviews/{reviewId} (로그인 선택) */
+    @GetMapping("/{reviewId}")
+    public ReviewDetailResponse getReview(
+            @PathVariable Long reviewId,
+            @AuthenticationPrincipal Long loginUserId
+    ) {
+        return reviewService.getReview(reviewId, loginUserId);
     }
 }
