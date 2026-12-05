@@ -11,7 +11,7 @@
 }
 
 /* 홈 화면 */
-.home-page {
+.scholarship-home {
   padding: 20px 12px 40px;
 }
 
@@ -202,7 +202,7 @@
   }
 
   /* 메인 페이지 */
-  .home-page {
+  .scholarship-home {
     padding: 24px 16px 48px;
   }
 
@@ -310,7 +310,7 @@
   }
 
   /* 메인 페이지 */
-  .home-page {
+  .scholarship-home {
     padding: 32px 24px 64px;
   }
 
