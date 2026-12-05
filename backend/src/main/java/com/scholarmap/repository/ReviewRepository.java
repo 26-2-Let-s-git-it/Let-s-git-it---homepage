@@ -1,5 +1,6 @@
 package com.scholarmap.repository;
 
+import java.util.Optional;
 import com.scholarmap.entity.Review;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -31,4 +32,7 @@ public interface ReviewRepository extends JpaRepository<Review, Long>{
     Page<Review> search(@Param("keyword") String keyword,
                         @Param("scholarshipId") Long scholarshipId,
                         Pageable pageable);
+
+    @Query("select r from Review r join fetch r.user where r.id=:id")
+    Optional<Review> findWithUserById(@Param("id") Long id);
 }
