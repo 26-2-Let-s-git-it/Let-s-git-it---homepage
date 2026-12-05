@@ -12,6 +12,9 @@ const PAGE_SIZE = 10; // 후기 목록 한 페이지 개수
 const MOCK_TODAY = "2026-11-30"; // 가짜 서버의 오늘 날짜 (진짜 서버는 실제 날짜로 계산)
 const INVALID_INPUT_MESSAGE = "입력값이 올바르지 않습니다."; // 입력 오류 메시지
 
+// 장학금 카테고리 코드와 데이터(JSON)에 적힌 이름 (명세에는 GRADE, INCOME만 있어서 REGION, SPECIAL은 가정한 코드)
+const CATEGORY_LABELS = { GRADE: "성적", INCOME: "소득", REGION: "지역", SPECIAL: "특기" };
+
 // 응답 만들기
 
 // status: 상태 코드, data: 서버가 보내는 내용 (없으면 null)
@@ -371,6 +374,45 @@ function parseNumberList(value) {
   return numbers;
 }
 
+// "GRADE, INCOME" 같은 글자를 글자 배열로 바꾸기 (예: → ["GRADE", "INCOME"])
+function parseTextList(value) {
+  const text = `${value}`;
+  const items = [];
+  let current = "";
+
+  for (let i = 0; i <= text.length; i++) {
+    if (i === text.length || text[i] === ",") {
+      if (current.trim() !== "") {
+        items[items.length] = current.trim();
+      }
+
+      current = "";
+    } else {
+      current = current + text[i];
+    }
+  }
+
+  return items;
+}
+
+// 장학금 카테고리에 찾는 카테고리(코드)가 하나라도 있는지 확인 (카테고리가 없는 장학금은 false)
+// codes: 찾는 카테고리 코드 배열 (예: ["GRADE", "INCOME"])
+function hasAnyCategory(row, codes) {
+  if (row.categories === null) {
+    return false;
+  }
+
+  for (let i = 0; i < codes.length; i++) {
+    const label = CATEGORY_LABELS[codes[i]];
+
+    if (label !== undefined && row.categories.includes(label)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 // 장학금 대상 학년에 찾는 학년이 하나라도 있는지 확인 (학년 제한이 없으면 항상 true)
 // grades: 찾는 학년 숫자 배열
 function hasAnyGrade(row, grades) {
@@ -512,12 +554,14 @@ function hasInvalidReviewInput(input, isCreate) {
 
 // 요청 처리 (장학금)
 
-// 장학금 목록 조회 (keyword: 이름·기관·내용 검색, recruiting: 모집 중만, grades: 학년)
-// 그 밖의 필터(organization, categories, amount)는 필터 화면을 만들 때 추가
+// 장학금 목록 조회 (keyword: 이름·기관·내용 검색, recruiting: 모집 중만, grades: 학년, categories: 카테고리)
+// 같은 필터 안에서는 하나라도 맞으면 통과, 다른 필터끼리는 모두 맞아야 통과
+// 그 밖의 필터(organization, amount)는 아직 처리하지 않음
 function handleScholarshipList(data, user, query) {
   let keyword = "";
   let recruiting = false;
   let grades = [];
+  let categories = [];
 
   if (query !== null) {
     if (query.keyword !== undefined) {
@@ -530,6 +574,10 @@ function handleScholarshipList(data, user, query) {
 
     if (query.grades !== undefined) {
       grades = parseNumberList(query.grades);
+    }
+
+    if (query.categories !== undefined) {
+      categories = parseTextList(query.categories);
     }
   }
 
@@ -548,6 +596,10 @@ function handleScholarshipList(data, user, query) {
     }
 
     if (grades.length > 0 && !hasAnyGrade(row, grades)) {
+      continue;
+    }
+
+    if (categories.length > 0 && !hasAnyCategory(row, categories)) {
       continue;
     }
 
