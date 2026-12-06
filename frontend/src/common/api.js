@@ -19,6 +19,7 @@ export const API_PATHS = {
   scholarship: (id) => `/scholarships/${id}`, // 장학금 상세 조회
   bookmark: (scholarshipId) => `/scholarships/${scholarshipId}/bookmark`, // 북마크 등록, 해제
   scholarshipNames: "/scholarships/names", // 장학금 이름만 조회
+  calendar: "/calendar", // 월별 장학금 일정 조회 (서버 명세와 다르면 이 줄만 수정)
 };
 
 // 주소 뒤에 붙일 값 만들기

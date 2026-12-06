@@ -20,7 +20,14 @@ const REVIEW_DETAIL_PAGE = "/src/pages/review/detail.html"; // 후기 상세 페
 const TITLE_MAX_LENGTH = 100; // 후기 제목 최대 글자 수
 const CONTENT_MAX_LENGTH = 5000; // 후기 내용 최대 글자 수
 const AMOUNT_MAX_DIGITS = 12; // 장학금액 최대 자릿수
-const WRITE_ERROR_NAMES = ["title", "scholarship", "application-date", "qualification", "amount", "content"]; // 오류 문구(#review-이름-error)가 있는 입력 항목
+const WRITE_ERROR_NAMES = [
+  "title",
+  "scholarship",
+  "application-date",
+  "qualification",
+  "amount",
+  "content",
+]; // 오류 문구(#review-이름-error)가 있는 입력 항목
 
 // 후기 목록
 
@@ -39,8 +46,6 @@ function createReviewItemHTML(item) {
       <p class="review-item__preview">${escapeHTML(item.contentPreview)}</p>
 
       <div class="review-item__meta">
-        <span class="review-item__nickname">${escapeHTML(item.authorNickname)}</span>
-
         <time class="review-item__date" datetime="${escapeHTML(item.createdAt)}">${formatDate(item.createdAt)}</time>
       </div>
     </article>
@@ -82,9 +87,13 @@ function renderPagination(page, totalPages) {
 
   for (let number = first; number <= last; number++) {
     if (number === page) {
-      html = html + `<button type="button" id="review-page-${number}" class="review-pagination__number" aria-current="page">${number}</button>`;
+      html =
+        html +
+        `<button type="button" id="review-page-${number}" class="review-pagination__number" aria-current="page">${number}</button>`;
     } else {
-      html = html + `<button type="button" id="review-page-${number}" class="review-pagination__number">${number}</button>`;
+      html =
+        html +
+        `<button type="button" id="review-page-${number}" class="review-pagination__number">${number}</button>`;
     }
   }
 
@@ -413,7 +422,9 @@ function createCommentHTML(comment) {
 // 댓글 목록 화면 그리기 (HTML의 예시 댓글은 지워지고, 내 댓글의 수정·삭제 버튼이 연결됨)
 // reviewId: 후기 id, comments: 댓글 배열
 function renderComments(reviewId, comments) {
-  document.querySelector("#review-comment-list").innerHTML = comments.map((comment) => createCommentHTML(comment)).join("");
+  document.querySelector("#review-comment-list").innerHTML = comments
+    .map((comment) => createCommentHTML(comment))
+    .join("");
 
   // 목록을 새로 그렸으니 수정 중이던 댓글은 없음
   editingCommentIds = [];
@@ -452,7 +463,7 @@ function getCommentContentError(content) {
   return "";
 }
 
-// 댓글 입력창 표시 (로그인한 사용자에게만 보임)
+// 댓글 입력창 표시 (로그인 전에도 보이고, 등록할 때 로그인 여부를 확인함)
 function renderCommentForm() {
   const form = document.querySelector("#review-comment-form");
 
@@ -460,7 +471,7 @@ function renderCommentForm() {
     return;
   }
 
-  form.hidden = getUser() === null;
+  form.hidden = false;
 }
 
 // 댓글 등록 폼 이벤트 연결 (등록하면 댓글 목록을 다시 불러옴)
@@ -476,6 +487,13 @@ function bindCommentForm(reviewId) {
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault(); // 페이지 새로고침 방지
+
+    // 로그인하지 않았으면 로그인 페이지로 이동
+    if (getUser() === null) {
+      alert("로그인이 필요합니다.");
+      goToLogin();
+      return;
+    }
 
     // 등록 중에는 다시 등록하지 않음
     if (addButton.disabled) {
@@ -524,7 +542,9 @@ function bindCommentForm(reviewId) {
 // comment: 댓글 응답 객체
 function cancelCommentEdit(comment) {
   editingCommentIds = editingCommentIds.filter((id) => id !== comment.id);
-  document.querySelector(`#comment-body-${comment.id}`).innerHTML = convertLineBreaks(comment.content);
+  document.querySelector(`#comment-body-${comment.id}`).innerHTML = convertLineBreaks(
+    comment.content
+  );
 }
 
 // 수정한 댓글 저장 (성공하면 댓글 목록을 다시 불러옴)
@@ -549,7 +569,9 @@ async function saveComment(reviewId, comment) {
   saveButton.disabled = true;
 
   try {
-    await apiRequest("PATCH", API_PATHS.comment(reviewId, comment.id), { body: { content: content } });
+    await apiRequest("PATCH", API_PATHS.comment(reviewId, comment.id), {
+      body: { content: content },
+    });
   } catch (err) {
     saveButton.disabled = false;
 
@@ -754,9 +776,12 @@ function getWriteLengthError(values) {
 // 장학금 선택 목록 채우기 (새로 쓸 때: 서버의 장학금 이름 목록)
 async function fillScholarshipSelect() {
   const result = await apiRequest("GET", API_PATHS.scholarshipNames);
-  const options = result.items.map((item) => `<option value="${item.id}">${escapeHTML(item.name)}</option>`).join("");
+  const options = result.items
+    .map((item) => `<option value="${item.id}">${escapeHTML(item.name)}</option>`)
+    .join("");
 
-  document.querySelector("#review-scholarship").innerHTML = `<option value="" disabled selected>SELECT</option>${options}`;
+  document.querySelector("#review-scholarship").innerHTML =
+    `<option value="" disabled selected>SELECT</option>${options}`;
 }
 
 // 수정할 후기의 기존 내용을 입력창에 채우기 (장학금은 바꿀 수 없어서 선택지를 하나만 둠)
@@ -769,7 +794,8 @@ function fillWriteForm(review) {
   }
 
   document.querySelector("#review-title").value = review.title;
-  document.querySelector("#review-scholarship").innerHTML = `<option value="${scholarshipValue}" selected>${escapeHTML(review.scholarshipName)}</option>`;
+  document.querySelector("#review-scholarship").innerHTML =
+    `<option value="${scholarshipValue}" selected>${escapeHTML(review.scholarshipName)}</option>`;
   document.querySelector("#review-application-date").value = review.appliedDate;
   document.querySelector("#review-qualification").value = review.applicantQualification;
   document.querySelector("#review-amount").value = `${review.receivedAmount}`;
