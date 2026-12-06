@@ -56,11 +56,14 @@
 }
 
 #calendar-month {
+  min-width: 220px;
   margin: 0;
   font-size: 24px;
   font-weight: var(--font-weight-semibold, 600);
   line-height: 1.25;
+  text-align: center;
   color: var(--color-text-secondary, #4f4f4f);
+  white-space: nowrap;
 }
 
 /* 필터 버튼 (ALL EVENTS / MY SAVED EVENT) */
