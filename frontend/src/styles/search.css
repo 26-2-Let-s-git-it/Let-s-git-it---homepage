@@ -19,13 +19,14 @@
 /* 검색창 본체 : 입력칸 + 검색 버튼 */
 #scholarship-search-form {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   width: 100%;
   max-width: 580px;
   height: 60px;
-  border: 1px solid var(--color-border, #d1d5db);
-  background-color: var(--color-surface, #ffffff);
-  overflow: hidden;
+  padding: 6px;
+  background-color: #286fff;
+  border: none;
+  border-radius: 14px;
 }
 
 #scholarship-search-form:focus-within {
