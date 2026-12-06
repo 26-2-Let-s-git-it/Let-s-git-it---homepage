@@ -116,7 +116,6 @@
 .filter-group label:has(input[type="checkbox"]:checked),
 .filter-group label.is-selected {
   color: var(--color-primary, #2e7d32);
-  font-weight: var(--font-weight-semibold, 540);
 }
 
 /* 선택된 필터 태그 */
