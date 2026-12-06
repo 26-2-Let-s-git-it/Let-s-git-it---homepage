@@ -103,8 +103,8 @@
 
 #apply-filter {
   padding: var(--space-2, 8px) var(--space-6, 24px);
-  background-color: var(--color-surface-muted, #eceeed);
-  color: var(--color-text-primary, #286fff);
+  background-color: var(--color-surface-primary, #286fff);
+  color: var(--color-surface-muted, #eceeed);
   font-size: var(--font-size-sm, 14px);
   font-weight: var(--font-weight-bold, 700);
   border-radius: var(--radius-sm, 10px);

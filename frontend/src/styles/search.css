@@ -23,10 +23,10 @@
   width: 100%;
   max-width: 580px;
   height: 60px;
-  padding: 6px;
+  padding: 1px;
   background-color: #286fff;
   border: none;
-  border-radius: 14px;
+  border-radius: 5px;
 }
 
 #scholarship-search-form:focus-within {
