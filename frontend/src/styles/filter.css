@@ -104,18 +104,13 @@
 #apply-filter {
   padding: var(--space-2, 8px) var(--space-6, 24px);
   background-color: var(--color-surface-muted, #eceeed);
-  color: var(--color-text-primary, #4f4f4f);
+  color: var(--color-text-primary, #286fff);
   font-size: var(--font-size-sm, 14px);
   font-weight: var(--font-weight-bold, 700);
   border-radius: var(--radius-sm, 10px);
   transition:
     background-color 0.15s ease,
     color 0.1s ease;
-}
-
-#apply-filter:hover {
-  background-color: #3b5be8;
-  color: var(--color-surface, #ffffff);
 }
 
 /* 선택된 필터 강조 */
