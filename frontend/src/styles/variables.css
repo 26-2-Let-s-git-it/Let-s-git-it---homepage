@@ -6,7 +6,7 @@
   --color-border: #d1d5db;
 
   --color-text-primary: #8e8e8e;
-  --color-text-secondary: #6b7280;
+  --color-text-secondary: #4f4f4f;
   --color-text-muted: #9ca3af;
 
   --color-primary: #286fff;
@@ -38,8 +38,8 @@
   --space-6: 24px;
   --space-8: 32px;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
   --radius-lg: 14px;
   --radius-pill: 9999px;
 
