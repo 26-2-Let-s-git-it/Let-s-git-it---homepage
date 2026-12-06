@@ -1,7 +1,7 @@
 // src/common/api.js
 // 서버(API) 요청 공통 함수
 
-import { getAccessToken, logout } from "./common.js";
+import { getAccessToken, getUserId, logout } from "./common.js";
 import { mockApi } from "./mock-api.js";
 
 // 설정
@@ -14,21 +14,41 @@ export const API_PATHS = {
   reviews: "/reviews", // 후기 목록 조회, 후기 등록
   review: (id) => `/reviews/${id}`, // 후기 조회, 수정, 삭제
   comments: (reviewId) => `/reviews/${reviewId}/comments`, // 댓글 조회, 등록
-  comment: (reviewId, commentId) => `/reviews/${reviewId}/comments/${commentId}`, // 댓글 수정, 삭제
+  comment: (reviewId, commentId) => `/comments/${commentId}`, // 댓글 수정, 삭제 (서버는 댓글 id만 사용, reviewId는 호출 형태를 유지하려고 받기만 함)
   scholarships: "/scholarships", // 장학금 목록 조회
   scholarship: (id) => `/scholarships/${id}`, // 장학금 상세 조회
-  bookmark: (scholarshipId) => `/scholarships/${scholarshipId}/bookmark`, // 북마크 등록, 해제
-  scholarshipNames: "/scholarships/names", // 장학금 이름만 조회
+  bookmark: (scholarshipId) => `/users/me/bookmarks/${scholarshipId}`, // 북마크 등록, 해제
+  scholarshipNames: "/scholarships/options", // 장학금 선택 옵션(id, 이름) 조회
+  calendar: "/scholarships/calendar", // 월별 장학금 일정 조회
+  login: "/auth/login", // 로그인
+  signup: "/users", // 회원가입
+  checkLoginId: "/users/check-login-id", // 아이디 중복 확인
 };
 
 // 주소 뒤에 붙일 값 만들기
 // query: 보낼 값 객체 (예: { page: 1, keyword: "이화" }), 없으면 null
+// 값이 배열이면 같은 이름을 반복해서 보냄 (예: { grades: [1, 2] } → "grades=1&grades=2")
 function createQueryString(query) {
   if (query === null) {
     return "";
   }
 
-  const text = new URLSearchParams(query).toString();
+  const params = new URLSearchParams();
+  const keys = Object.keys(query);
+
+  for (let i = 0; i < keys.length; i++) {
+    const value = query[keys[i]];
+
+    if (Array.isArray(value)) {
+      for (let j = 0; j < value.length; j++) {
+        params.append(keys[i], value[j]);
+      }
+    } else {
+      params.append(keys[i], value);
+    }
+  }
+
+  const text = params.toString();
 
   if (text === "") {
     return "";
@@ -40,13 +60,19 @@ function createQueryString(query) {
 // 진짜 서버에 요청 보내기
 // 돌려주는 값: { status: 상태 코드, data: 서버가 준 내용 (없으면 null) }
 // method: 요청 방식, path: API 경로, query: 주소 뒤에 붙일 값 (없으면 null)
-// body: 서버로 보낼 내용 (없으면 null), token: 로그인 토큰 (없으면 null)
-async function sendToServer(method, path, query, body, token) {
+// body: 서버로 보낼 내용 (없으면 null), token: 로그인 토큰 (없으면 null), userId: 회원 id (없으면 null)
+async function sendToServer(method, path, query, body, token, userId) {
   const headers = {};
   const init = { method: method, headers: headers };
 
   if (token !== null) {
     headers.Authorization = `Bearer ${token}`;
+  }
+
+  // 후기, 댓글 API는 JWT 대신 개발용 임시 헤더로 회원을 구분함 (백엔드가 JWT로 통일하면 이 부분 삭제)
+  // 각 API는 자기가 쓰는 헤더만 읽으므로 로그인 상태에서는 두 헤더를 함께 보냄
+  if (userId !== null) {
+    headers["X-Debug-User-Id"] = `${userId}`;
   }
 
   if (body !== null) {
@@ -133,12 +159,13 @@ export async function apiRequest(method, path, options) {
   }
 
   const token = getAccessToken();
+  const userId = getUserId();
   let result;
 
   if (USE_MOCK) {
     result = await mockApi(method, path, query, body);
   } else {
-    result = await sendToServer(method, path, query, body, token);
+    result = await sendToServer(method, path, query, body, token, userId);
   }
 
   // 토큰이 만료되었거나 잘못된 경우 로그아웃 처리

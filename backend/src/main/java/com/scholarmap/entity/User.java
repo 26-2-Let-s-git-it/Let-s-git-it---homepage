@@ -21,6 +21,9 @@ public class User extends BaseTimeEntity {
     @Column(nullable = false, unique = true, length = 50)
     private String loginId;
 
+    @Column(nullable=false, unique=true, length=100)
+    private String email;
+
     @Column(nullable = false)
     private String passwordHash;      // 암호화된 비밀번호가 저장됨 (원문 저장 금지)
 

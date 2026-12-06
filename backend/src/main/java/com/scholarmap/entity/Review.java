@@ -67,17 +67,29 @@ public class Review extends BaseTimeEntity {
     }
 
     /** 후기 수정 */
-    public void update(String title, Scholarship scholarship, String scholarshipName,
-                       LocalDate appliedDate, String applicantQualification,
-                       Integer receivedAmount, String content) {
-        this.title = title;
-        this.scholarship = scholarship;
-        this.scholarshipName = (scholarship != null) ? scholarship.getName() : scholarshipName;
-        this.appliedDate = appliedDate;
-        this.applicantQualification = applicantQualification;
-        this.receivedAmount = receivedAmount;
-        this.content = content;
+    public void update(String title,  String content, LocalDate appliedDate, String applicantQualification,
+                       Integer receivedAmount) {
+        if (title !=null) this.title=title;
+        if (content!=null) this.content=content;
+        if (appliedDate != null) this.appliedDate=appliedDate;
+        if (applicantQualification != null) this.applicantQualification=applicantQualification;
+        if (receivedAmount != null ) this.receivedAmount=receivedAmount;
     }
+
+
+    /** DB에 있는 장학금으로 변경 */
+    public void changeScholarship(Scholarship scholarship){
+        this.scholarship=scholarship;
+        this.scholarshipName=scholarship.getName();
+    }
+
+
+    /** 직접 입력한 장학금으로 변경 (DB 장학금 연결은 끊음) */
+    public void changeToCustomScholarship(String scholarshipName){
+        this.scholarship=null;
+        this.scholarshipName=scholarshipName;
+    }
+
 
     /** 작성자 본인인지 확인 (수정/삭제 권한 체크용) */
     public boolean isWrittenBy(Long userId) {
