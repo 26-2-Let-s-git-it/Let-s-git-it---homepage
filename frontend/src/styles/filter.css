@@ -46,7 +46,7 @@
   justify-content: center;
   font-size: 14px;
   font-weight: 500;
-  color: #8b8f98;
+  color: var(--color-text-primary, #4f4f4f);
   white-space: nowrap;
   cursor: pointer;
   transition: color 0.15s ease;
