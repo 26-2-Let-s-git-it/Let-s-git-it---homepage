@@ -128,7 +128,7 @@ export function getUser() {
 }
 
 // 로그인 상태에서 액세스 토큰 가져오기 (로그인 전이면 null)
-// 로그인 성공 시 서버가 준 응답 전체({ accessToken, refreshToken, user })를 setUser로 저장한다는 전제
+// 로그인 성공 시 { accessToken, refreshToken, user: { id, nickname, role } } 모양으로 setUser에 저장한다는 전제 (auth.js 참고)
 export function getAccessToken() {
   const user = getUser();
 
@@ -137,6 +137,18 @@ export function getAccessToken() {
   }
 
   return user.accessToken;
+}
+
+// 로그인 상태에서 회원 id 가져오기 (로그인 전이면 null)
+// 후기, 댓글 API가 개발용 임시 헤더(X-Debug-User-Id)로 회원을 구분하는 동안 사용
+export function getUserId() {
+  const user = getUser();
+
+  if (user === null || user.user === undefined || typeof user.user.id !== "number") {
+    return null;
+  }
+
+  return user.user.id;
 }
 
 // 로그인 상태 저장

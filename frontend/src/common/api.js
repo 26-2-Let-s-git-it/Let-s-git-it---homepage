@@ -1,7 +1,7 @@
 // src/common/api.js
 // 서버(API) 요청 공통 함수
 
-import { getAccessToken, logout } from "./common.js";
+import { getAccessToken, getUserId, logout } from "./common.js";
 import { mockApi } from "./mock-api.js";
 
 // 설정
@@ -60,13 +60,19 @@ function createQueryString(query) {
 // 진짜 서버에 요청 보내기
 // 돌려주는 값: { status: 상태 코드, data: 서버가 준 내용 (없으면 null) }
 // method: 요청 방식, path: API 경로, query: 주소 뒤에 붙일 값 (없으면 null)
-// body: 서버로 보낼 내용 (없으면 null), token: 로그인 토큰 (없으면 null)
-async function sendToServer(method, path, query, body, token) {
+// body: 서버로 보낼 내용 (없으면 null), token: 로그인 토큰 (없으면 null), userId: 회원 id (없으면 null)
+async function sendToServer(method, path, query, body, token, userId) {
   const headers = {};
   const init = { method: method, headers: headers };
 
   if (token !== null) {
     headers.Authorization = `Bearer ${token}`;
+  }
+
+  // 후기, 댓글 API는 JWT 대신 개발용 임시 헤더로 회원을 구분함 (백엔드가 JWT로 통일하면 이 부분 삭제)
+  // 각 API는 자기가 쓰는 헤더만 읽으므로 로그인 상태에서는 두 헤더를 함께 보냄
+  if (userId !== null) {
+    headers["X-Debug-User-Id"] = `${userId}`;
   }
 
   if (body !== null) {
@@ -153,12 +159,13 @@ export async function apiRequest(method, path, options) {
   }
 
   const token = getAccessToken();
+  const userId = getUserId();
   let result;
 
   if (USE_MOCK) {
     result = await mockApi(method, path, query, body);
   } else {
-    result = await sendToServer(method, path, query, body, token);
+    result = await sendToServer(method, path, query, body, token, userId);
   }
 
   // 토큰이 만료되었거나 잘못된 경우 로그아웃 처리
