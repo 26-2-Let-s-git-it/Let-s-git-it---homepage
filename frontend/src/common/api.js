@@ -14,22 +14,41 @@ export const API_PATHS = {
   reviews: "/reviews", // 후기 목록 조회, 후기 등록
   review: (id) => `/reviews/${id}`, // 후기 조회, 수정, 삭제
   comments: (reviewId) => `/reviews/${reviewId}/comments`, // 댓글 조회, 등록
-  comment: (reviewId, commentId) => `/reviews/${reviewId}/comments/${commentId}`, // 댓글 수정, 삭제
+  comment: (reviewId, commentId) => `/comments/${commentId}`, // 댓글 수정, 삭제 (서버는 댓글 id만 사용, reviewId는 호출 형태를 유지하려고 받기만 함)
   scholarships: "/scholarships", // 장학금 목록 조회
   scholarship: (id) => `/scholarships/${id}`, // 장학금 상세 조회
-  bookmark: (scholarshipId) => `/scholarships/${scholarshipId}/bookmark`, // 북마크 등록, 해제
-  scholarshipNames: "/scholarships/names", // 장학금 이름만 조회
-  calendar: "/calendar", // 월별 장학금 일정 조회 (서버 명세와 다르면 이 줄만 수정)
+  bookmark: (scholarshipId) => `/users/me/bookmarks/${scholarshipId}`, // 북마크 등록, 해제
+  scholarshipNames: "/scholarships/options", // 장학금 선택 옵션(id, 이름) 조회
+  calendar: "/scholarships/calendar", // 월별 장학금 일정 조회
+  login: "/auth/login", // 로그인
+  signup: "/users", // 회원가입
+  checkLoginId: "/users/check-login-id", // 아이디 중복 확인
 };
 
 // 주소 뒤에 붙일 값 만들기
 // query: 보낼 값 객체 (예: { page: 1, keyword: "이화" }), 없으면 null
+// 값이 배열이면 같은 이름을 반복해서 보냄 (예: { grades: [1, 2] } → "grades=1&grades=2")
 function createQueryString(query) {
   if (query === null) {
     return "";
   }
 
-  const text = new URLSearchParams(query).toString();
+  const params = new URLSearchParams();
+  const keys = Object.keys(query);
+
+  for (let i = 0; i < keys.length; i++) {
+    const value = query[keys[i]];
+
+    if (Array.isArray(value)) {
+      for (let j = 0; j < value.length; j++) {
+        params.append(keys[i], value[j]);
+      }
+    } else {
+      params.append(keys[i], value);
+    }
+  }
+
+  const text = params.toString();
 
   if (text === "") {
     return "";

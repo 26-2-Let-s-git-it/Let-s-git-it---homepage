@@ -9,7 +9,6 @@ import { apiRequest, API_PATHS } from "../../common/api.js"; // 서버 요청 �
 let currentItems = []; // 화면에 그려진 장학금 목록 (북마크 상태 확인용)
 let currentKeyword = ""; // 위쪽 검색창에서 적용한 검색어
 let appliedFilters = createEmptyFilters(); // APPLY로 적용한 필터
-const LIST_AMOUNT_UNIT = 10000; // 장학금 목록 응답의 금액 단위 (만원 → 원)
 
 // 카드
 
@@ -30,15 +29,6 @@ function createAmountText(amount) {
   }
 
   return `₩${formatNumber(amount)}`;
-}
-
-// 목록 응답의 금액(만원 단위)을 원 단위로 바꾸기 (값이 없으면 null)
-function toWon(amount) {
-  if (amount === null || amount === undefined) {
-    return null;
-  }
-
-  return amount * LIST_AMOUNT_UNIT;
 }
 
 // 마감까지 남은 날 표시 (예: "D-3", "D-Day", "마감")
@@ -124,7 +114,7 @@ function createCardHTML(item) {
 
         <div class="scholarship-card__item">
           <dt>Support amount</dt>
-          <dd>${createAmountText(toWon(item.amount))}</dd>
+          <dd>${createAmountText(item.amount)}</dd>
         </div>
 
         <div class="scholarship-card__item">
@@ -345,7 +335,7 @@ function createListQuery(keyword, selected) {
       grades[grades.length] = findFilterOption("grade", selected.grade[i]).grade;
     }
 
-    query.grades = grades.join(",");
+    query.grades = grades;
   }
 
   if (selected.category.length > 0) {
@@ -355,7 +345,7 @@ function createListQuery(keyword, selected) {
       codes[codes.length] = findFilterOption("category", selected.category[i]).code;
     }
 
-    query.categories = codes.join(",");
+    query.categories = codes;
   }
 
   // "In progress"만 고르면 서버가 거름 (둘 다 고르면 거르지 않음)
@@ -378,9 +368,9 @@ function listToText(list) {
 // 금액이 고른 금액 구간 중 하나에 들어가는지 확인 (금액이 없는 장학금은 false)
 // item: 장학금 목록의 항목, selected: 고른 필터
 function isInSelectedAmount(item, selected) {
-  const won = toWon(item.amount);
+  const won = item.amount;
 
-  if (won === null) {
+  if (won === null || won === undefined) {
     return false;
   }
 

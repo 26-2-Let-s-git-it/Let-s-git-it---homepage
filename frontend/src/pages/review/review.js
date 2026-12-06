@@ -15,10 +15,11 @@ let editingReviewId = null; // 지금 수정 중인 후기 id (새로 쓰는 중
 
 const REVIEW_LIST_PAGE = "/src/pages/review/list.html"; // 후기 목록 페이지 경로
 const REVIEW_WRITE_PAGE = "/src/pages/review/write.html"; // 후기 작성(수정) 페이지 경로
-const COMMENT_MAX_LENGTH = 500; // 댓글 최대 글자 수
+const COMMENT_MAX_LENGTH = 1000; // 댓글 최대 글자 수
 const REVIEW_DETAIL_PAGE = "/src/pages/review/detail.html"; // 후기 상세 페이지 경로
 const TITLE_MAX_LENGTH = 100; // 후기 제목 최대 글자 수
 const CONTENT_MAX_LENGTH = 5000; // 후기 내용 최대 글자 수
+const QUALIFICATION_MAX_LENGTH = 500; // 지원 자격/스펙 최대 글자 수
 const AMOUNT_MAX_DIGITS = 12; // 장학금액 최대 자릿수
 const WRITE_ERROR_NAMES = [
   "title",
@@ -124,7 +125,7 @@ async function loadReviewList(page) {
   }
 
   if (currentScholarship !== null) {
-    query.scholarship = currentScholarship;
+    query.scholarshipId = currentScholarship;
   }
 
   try {
@@ -208,6 +209,16 @@ function getReviewIdFromUrl() {
   return id;
 }
 
+// 글자 표시 (값이 없거나 비어 있으면 "-")
+// text: 표시할 글자 (null일 수 있음)
+function createTextOrDash(text) {
+  if (text === null || text === undefined || text === "") {
+    return "-";
+  }
+
+  return text;
+}
+
 // 금액 표시 (원 단위, 값이 없으면 "-")
 function createAmountText(amount) {
   if (amount === null || amount === undefined) {
@@ -270,7 +281,9 @@ function renderReviewDetail(review) {
 
   document.querySelector("#review-scholarship-name").textContent = review.scholarshipName;
   renderDate("#review-application-date", review.appliedDate);
-  document.querySelector("#review-qualification").textContent = review.applicantQualification;
+  document.querySelector("#review-qualification").textContent = createTextOrDash(
+    review.applicantQualification
+  );
   document.querySelector("#review-amount").textContent = createAmountText(review.receivedAmount);
   document.querySelector("#review-post-body").innerHTML = createParagraphHTML(review.content);
 }
@@ -766,6 +779,10 @@ function getWriteLengthError(values) {
     return `제목은 ${TITLE_MAX_LENGTH}자까지 쓸 수 있습니다.`;
   }
 
+  if (values.applicantQualification.length > QUALIFICATION_MAX_LENGTH) {
+    return `지원 자격은 ${QUALIFICATION_MAX_LENGTH}자까지 쓸 수 있습니다.`;
+  }
+
   if (values.content.length > CONTENT_MAX_LENGTH) {
     return `후기 내용은 ${CONTENT_MAX_LENGTH}자까지 쓸 수 있습니다.`;
   }
@@ -784,6 +801,16 @@ async function fillScholarshipSelect() {
     `<option value="" disabled selected>SELECT</option>${options}`;
 }
 
+// 입력창에 넣을 글자 만들기 (값이 없으면 빈 글자)
+// value: 서버가 준 값 (null일 수 있음)
+function createInputText(value) {
+  if (value === null || value === undefined) {
+    return "";
+  }
+
+  return `${value}`;
+}
+
 // 수정할 후기의 기존 내용을 입력창에 채우기 (장학금은 바꿀 수 없어서 선택지를 하나만 둠)
 // review: 후기 상세 응답 객체
 function fillWriteForm(review) {
@@ -797,8 +824,10 @@ function fillWriteForm(review) {
   document.querySelector("#review-scholarship").innerHTML =
     `<option value="${scholarshipValue}" selected>${escapeHTML(review.scholarshipName)}</option>`;
   document.querySelector("#review-application-date").value = review.appliedDate;
-  document.querySelector("#review-qualification").value = review.applicantQualification;
-  document.querySelector("#review-amount").value = `${review.receivedAmount}`;
+  document.querySelector("#review-qualification").value = createInputText(
+    review.applicantQualification
+  );
+  document.querySelector("#review-amount").value = createInputText(review.receivedAmount);
   document.querySelector("#review-content").value = review.content;
 }
 
