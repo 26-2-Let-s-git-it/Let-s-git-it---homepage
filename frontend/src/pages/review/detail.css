@@ -115,10 +115,6 @@
   color: var(--color-text-secondary, #4f4f4f);
 }
 
-.review-post__item dt::after {
-  content: " :";
-}
-
 /* 리뷰 본문 */
 .review-post__body {
   min-height: 120px;
