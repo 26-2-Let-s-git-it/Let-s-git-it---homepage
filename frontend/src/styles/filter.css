@@ -21,6 +21,9 @@
 /* 각 필터 열 (Operator, Grade, Category/Type, Amount, State, Filtering) */
 .filter-group {
   min-width: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -47,6 +50,10 @@
   white-space: nowrap;
   cursor: pointer;
   transition: color 0.15s ease;
+}
+
+.filter-group input[type="checkbox"] {
+  display: none;
 }
 
 /* Filtering 키워드 입력 칸 */

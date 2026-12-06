@@ -8,6 +8,14 @@
   padding-bottom: var(--space-6, 24px);
 }
 
+#search-title {
+  font-size: 40px;
+  font-weight: var(--font-weight-bold, 700);
+  color: #4f4f4f;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
 /* 검색창 본체 : 입력칸 + 검색 버튼 */
 #scholarship-search-form {
   display: flex;
@@ -53,7 +61,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: transparent;
+  background-color: #286fff;
   color: #ffffff;
   font-size: 24px;
   border: none;
@@ -62,7 +70,7 @@
 }
 
 #scholarship-search-form button[type="submit"]:hover {
-  background-color: var(--color-primary, #286fff);
+  background-color: #3b5be8;
   color: var(--color-surface, #ffffff);
 }
 
