@@ -22,11 +22,12 @@
   align-items: center;
   width: 100%;
   max-width: 580px;
-  height: 60px;
-  padding: 1px;
-  background-color: #286fff;
-  border: none;
-  border-radius: 5px;
+  height: 48px;
+  padding: 0;
+  background-color: var(--color-surface, #ffffff);
+  border: 1.5px solid var(--color-primary, #286fff);
+  border-radius: 12px;
+  overflow: hidden;
 }
 
 #scholarship-search-form:focus-within {
@@ -38,12 +39,12 @@
 #scholarship-keyword {
   flex: 1;
   min-width: 0;
-  padding: 0 var(--space-4, 16px);
+  height: 100%;
+  padding: 0 16px;
   font-size: var(--font-size-md, 16px);
-  color: var(--color-text-primary, #4f4f4f);
-  background-color: var(--color-surface, #ffffff);
+  color: var(--color-text-secondary, #4f4f4f);
+  background-color: transparent;
   border: none;
-  border-radius: 10px;
 }
 
 #scholarship-keyword::placeholder {
