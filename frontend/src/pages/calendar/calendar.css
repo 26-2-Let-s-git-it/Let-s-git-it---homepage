@@ -2,52 +2,88 @@
 
 /* 캘린더 페이지 전체 영역 */
 .calendar-page {
-  max-width: var(--container-max, 1120px);
+  max-width: var(--container-max, 1200px);
   margin: 0 auto;
-  padding: 28px 24px 72px;
-  color: var(--color-text-primary, #111827);
+  padding: var(--space-8, 32px) var(--space-6, 24px) 72px;
+  color: var(--color-text-secondary, #4f4f4f);
 }
 
-/* 페이지 제목 (숨김 처리) */
+/* 페이지 제목 (시안: 상단 중앙 노출) */
 .calendar-title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  margin: 0 0 var(--space-6, 24px);
+  font-size: 38px;
+  font-weight: var(--font-weight-bold, 700);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-align: center;
+  color: var(--color-text-secondary, #4f4f4f);
 }
 
-/* 상단 버튼 + 월 표시 및 이동 */
+/* 상단 월 이동(좌) + 필터 버튼(우) 가로 배치 */
 .calendar-toolbar {
   display: flex;
-  flex-direction: column;
-  gap: 20px;
-  margin-bottom: 18px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4, 16px);
+  margin-bottom: var(--space-4, 16px);
 }
 
-.calendar-filters {
-  display: flex;
+.calendar-navigation {
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-4, 16px);
+}
+
+.calendar-navigation__button {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary, #4f4f4f);
+  font-size: 20px;
+  line-height: 1;
+  padding: var(--space-1, 4px) var(--space-2, 8px);
+  cursor: pointer;
+  border-radius: var(--radius-sm, 10px);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.calendar-navigation__button:hover {
+  background-color: var(--color-surface-muted, #eceeed);
+  color: var(--color-primary, #286fff);
+}
+
+#calendar-month {
+  margin: 0;
+  font-size: 24px;
+  font-weight: var(--font-weight-semibold, 600);
+  line-height: 1.25;
+  color: var(--color-text-secondary, #4f4f4f);
+}
+
+/* 필터 버튼 (ALL EVENTS / MY SAVED EVENT) */
+.calendar-filters {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
 }
 
 .calendar-filter-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-width: 156px;
-  padding: 9px 18px;
+  gap: 5px;
+  min-width: 112px;
+  padding: 7px 14px;
   border: 0;
-  border-radius: 3px;
-  background-color: #d1d5db;
-  color: var(--color-text-primary, #111827);
-  font-size: var(--font-size-xs, 12px);
-  font-weight: 600;
+  border-radius: 7px;
+  background-color: var(--color-surface-muted, #eceeed);
+  color: var(--color-text-muted, #9ca3af);
+  font-size: 10px;
+  font-weight: var(--font-weight-bold, 700);
+  letter-spacing: 0.04em;
   cursor: pointer;
   transition:
     background-color 0.15s ease,
@@ -55,46 +91,18 @@
 }
 
 .calendar-filter-button:hover {
-  background-color: #c4c9d0;
+  background-color: var(--color-border, #d1d5db);
+  color: var(--color-text-secondary, #4f4f4f);
 }
 
 .calendar-filter-button[aria-pressed="true"] {
-  background-color: var(--color-primary, #2e7d32);
+  background-color: var(--color-primary, #286fff);
   color: var(--color-surface, #ffffff);
 }
 
 .calendar-filter-button[aria-pressed="true"]:hover {
-  background-color: #256628;
-}
-
-.calendar-navigation {
-  display: inline-flex;
-  align-items: center;
-  gap: 22px;
-}
-
-.calendar-navigation__button {
-  border: 0;
-  background: transparent;
-  color: var(--color-text-primary, #111827);
-  font-size: 22px;
-  line-height: 1;
-  padding: 4px 6px;
-  cursor: pointer;
-  border-radius: 3px;
-  transition: background-color 0.15s ease;
-}
-
-.calendar-navigation__button:hover {
-  background-color: #eceeed;
-}
-
-#calendar-month {
-  margin: 0;
-  font-size: 26px;
-  font-weight: var(--font-weight-bold, 700);
-  line-height: 1.25;
-  color: var(--color-text-primary, #111827);
+  background-color: var(--color-primary-hover, #1a5ae8);
+  color: var(--color-surface, #ffffff);
 }
 
 /* 월별 달력 */
@@ -111,18 +119,18 @@
 }
 
 .calendar-table th {
-  padding: 8px 6px 10px;
-  font-size: var(--font-size-xs, 12px);
-  font-weight: var(--font-weight-bold, 700);
-  color: var(--color-text-primary, #111827);
+  padding: 6px 6px 10px;
+  font-size: 12px;
+  font-weight: var(--font-weight-medium, 500);
+  color: var(--color-text-secondary, #4f4f4f);
   text-align: center;
 }
 
 .calendar-day {
   position: relative;
   height: 112px;
-  padding: 8px;
-  border: 1px solid #bdbdbd;
+  padding: 8px 8px 20px;
+  border: 1px solid var(--color-border, #d1d5db);
   vertical-align: top;
   background-color: var(--color-surface, #ffffff);
 }
@@ -133,9 +141,9 @@
 
 .calendar-day time {
   display: block;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--color-text-primary, #111827);
+  font-size: 10px;
+  font-weight: var(--font-weight-medium, 500);
+  color: var(--color-text-secondary, #4f4f4f);
   margin-bottom: 4px;
 }
 
@@ -149,9 +157,10 @@
 }
 
 .calendar-event {
-  font-size: 10px;
-  line-height: 1.3;
-  color: var(--color-text-primary, #111827);
+  font-size: 9px;
+  font-weight: var(--font-weight-medium, 500);
+  line-height: 1.35;
+  color: var(--color-text-secondary, #4f4f4f);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -159,52 +168,53 @@
 
 .calendar-more-button {
   position: absolute;
-  right: 6px;
-  bottom: 5px;
+  right: 8px;
+  bottom: 6px;
   border: 0;
   background: transparent;
   padding: 0;
-  font-size: 10px;
-  color: #4b5563;
+  font-size: 9px;
+  font-weight: var(--font-weight-medium, 500);
+  color: var(--color-text-primary, #8e8e8e);
   cursor: pointer;
 }
 
 .calendar-more-button:hover {
-  color: var(--color-primary, #2e7d32);
+  color: var(--color-primary, #286fff);
   text-decoration: underline;
 }
 
-/* 날짜별 전체 일정 더보기 */
+/* 날짜별 전체 일정 더보기 다이얼로그 */
 .calendar-event-dialog {
   margin: auto;
-  width: min(360px, calc(100% - 32px));
-  padding: 24px 28px;
-  border: 1px solid #9ca3af;
-  border-radius: 8px;
+  width: min(320px, calc(100% - 32px));
+  padding: 20px 24px;
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: 12px;
   background-color: var(--color-surface, #ffffff);
-  color: var(--color-text-primary, #111827);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+  color: var(--color-text-secondary, #4f4f4f);
+  box-shadow: var(--shadow-md, 0 8px 20px rgba(15, 23, 42, 0.08));
 }
 
 .calendar-event-dialog::backdrop {
-  background-color: rgba(17, 24, 39, 0.25);
+  background-color: rgba(15, 23, 42, 0.25);
 }
 
 #calendar-event-dialog-date {
-  margin: 0 0 16px;
-  font-size: 18px;
+  margin: 0 0 14px;
+  font-size: 15px;
   font-weight: var(--font-weight-bold, 700);
   text-align: center;
-  color: var(--color-text-primary, #111827);
+  color: var(--color-text-secondary, #4f4f4f);
 }
 
 .calendar-event-dialog__list {
   margin: 0;
-  padding-left: 18px;
+  padding-left: 16px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  font-size: var(--font-size-xs, 12px);
+  gap: 6px;
+  font-size: 11px;
   line-height: 1.5;
-  color: var(--color-text-primary, #111827);
+  color: var(--color-text-secondary, #4f4f4f);
 }
