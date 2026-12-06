@@ -12,8 +12,8 @@
 .filter-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--space-4, 16px);
-  padding: var(--space-5, 20px) var(--space-6, 24px);
+  gap: var(--space-4, 12px);
+  padding: var(--space-5, 16px) var(--space-6, 20px);
   background-color: var(--color-surface-muted, #eceeed);
   border-radius: var(--radius-md, 10px);
 }

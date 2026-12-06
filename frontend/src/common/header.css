@@ -1,7 +1,7 @@
 /* 공통 헤더 전체 영역 */
 .site-header {
   width: 100%;
-  background-color: var(--color-surface-muted, #e5e7eb);
+  background-color: var(--color-surface-muted, #ececec);
 }
 
 /* 헤더 내부 배치 틀 */
@@ -18,10 +18,16 @@
 
 /* 왼쪽 : 로고 */
 .site-header__logo {
-  font-size: var(--font-size-xl, 24px);
-  font-weight: var(--font-weight-bold, 700);
-  color: var(--color-text-primary, #111827);
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
   white-space: nowrap;
+}
+.site-header__logo img {
+  display: block;
+  height: 44px;
+  width: auto;
+  object-fit: contain;
 }
 
 /* 가운데~우측 : 메뉴 */
@@ -35,15 +41,15 @@
 .site-nav__link {
   font-size: var(--font-size-md, 16px);
   font-weight: var(--font-weight-semibold, 600);
-  color: var(--color-text-secondary, #6b7280);
+  color: var(--color-text-secondary, #8e8e8e);
   white-space: nowrap;
   padding-bottom: 2px;
 }
 
 /* 현재 선택된 메뉴 */
 .site-nav__link.is-active {
-  color: var(--color-text-primary, #111827);
-  border-bottom: 2px solid var(--color-text-primary, #111827);
+  color: var(--color-text-primary, #4f4f4f);
+  border-bottom: 2px solid var(--color-text-primary, #4f4f4f);
 }
 
 /* 오른쪽: 로그인 / 로그아웃 버튼 영역 */
@@ -57,9 +63,10 @@
 .site-header__login,
 .site-header__logout {
   padding: var(--space-3, 12px) var(--space-5, 20px);
-  background-color: var(--color-primary, #2e7d32);
-  color: var(--color-text-primary, #111827);
+  background-color: var(--color-primary, #286fff);
+  color: var(--color-text-primary, #ffffff);
   font-size: var(--font-size-sm, 14px);
   font-weight: var(--font-weight-bold, 700);
+  border-radius: var(--radius-sm, 10px);
   white-space: nowrap;
 }

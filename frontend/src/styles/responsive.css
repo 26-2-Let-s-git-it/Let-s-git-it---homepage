@@ -14,6 +14,15 @@
 .scholarship-home {
   padding: 20px 12px 40px;
 }
+.filter-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px;
+}
+.filter-group label {
+  font-size: 11px;
+  gap: 6px;
+}
 
 /* 장학금 상세 페이지 */
 .scholarship-detail {
@@ -198,9 +207,17 @@
     gap: 12px;
   }
 
-  /* 메인 페이지 */
+  /* 홈 화면 */
   .scholarship-home {
     padding: 24px 16px 48px;
+  }
+  .filter-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    padding: 20px;
+  }
+  .filter-group label {
+    font-size: 12px;
+    gap: 8px;
   }
 
   /* 장학금 상세 페이지 */
@@ -306,9 +323,14 @@
     gap: 20px;
   }
 
-  /* 메인 페이지 */
+  /* 홈 화면 */
   .scholarship-home {
     padding: 32px 24px 64px;
+  }
+  .filter-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
+    padding: 20px 24px;
   }
 
   /* 장학금 상세 페이지 */
