@@ -5,13 +5,13 @@
   --color-surface-muted: #eceeed;
   --color-border: #d1d5db;
 
-  --color-text-primary: #111827;
+  --color-text-primary: #8e8e8e;
   --color-text-secondary: #6b7280;
   --color-text-muted: #9ca3af;
 
-  --color-primary: #2e7d32;
-  --color-primary-hover: #1b5e20;
-  --color-primary-soft: #e8f5e9;
+  --color-primary: #286fff;
+  --color-primary-hover: #1a5ae8;
+  --color-primary-soft: #e6f0ff;
 
   --color-danger-bg: #fef2f2;
   --color-danger-text: #dc2626;

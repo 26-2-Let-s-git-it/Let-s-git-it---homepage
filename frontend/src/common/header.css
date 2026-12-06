@@ -30,10 +30,12 @@
   object-fit: contain;
 }
 
-/* 가운데~우측 : 메뉴 */
+/* 가운데 : 메뉴 */
 .site-nav {
+  flex: 1;
   display: flex;
   align-items: center;
+  justify-content: space-evenly;
   gap: var(--space-8, 32px);
   margin-left: auto;
 }
@@ -63,8 +65,8 @@
 .site-header__login,
 .site-header__logout {
   padding: var(--space-3, 12px) var(--space-5, 20px);
-  background-color: var(--color-primary, #286fff);
-  color: var(--color-text-primary, #ffffff);
+  background-color: #286fff;
+  color: #ffffff;
   font-size: var(--font-size-sm, 14px);
   font-weight: var(--font-weight-bold, 700);
   border-radius: var(--radius-sm, 10px);
