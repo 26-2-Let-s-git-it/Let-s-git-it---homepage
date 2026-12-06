@@ -156,34 +156,48 @@ function getTodayAttribute(isToday) {
   return "";
 }
 
-// 날짜 칸 1개를 HTML 문자열로 만들기 (일정은 최대 2개만 보이고 나머지는 "+N more" 버튼)
+// 숫자를 두 자리 글자로 바꾸기 (예: 5 → "05")
+function pad2(number) {
+  if (number < 10) {
+    return `0${number}`;
+  }
+
+  return `${number}`;
+}
+
+// 날짜 글자 만들기 (예: 2026년 11월 3일 → "2026-11-03")
+// day: 날짜
+function createDateText(day) {
+  return `${currentYear}-${pad2(currentMonth)}-${pad2(day)}`;
+}
+
+// 날짜 칸 1개를 HTML 문자열(td)로 만들기 (일정은 최대 2개만 보이고 나머지는 "+N more" 버튼)
 // day: 날짜, isToday: 오늘인지 여부
 function createDayCellHTML(day, isToday) {
   const events = eventsByDay[day];
+  const dateText = createDateText(day);
   let eventsHTML = "";
 
   for (let i = 0; i < events.length && i < MAX_EVENTS_PER_DAY; i++) {
     eventsHTML = eventsHTML + `<li class="calendar-event">${createEventLinkHTML(events[i])}</li>`;
   }
 
+  if (eventsHTML !== "") {
+    eventsHTML = `<ul class="calendar-event-list">${eventsHTML}</ul>`;
+  }
+
   let moreHTML = "";
 
   if (events.length > MAX_EVENTS_PER_DAY) {
-    moreHTML = `<button type="button" id="calendar-more-${day}" class="calendar-cell__more">+${events.length - MAX_EVENTS_PER_DAY} more</button>`;
+    moreHTML = `<button type="button" id="calendar-more-${day}" class="calendar-more-button" data-date="${dateText}" aria-haspopup="dialog" aria-controls="calendar-event-dialog">+${events.length - MAX_EVENTS_PER_DAY} more</button>`;
   }
 
-  return `
-    <div class="calendar-cell"${getTodayAttribute(isToday)}>
-      <span class="calendar-cell__day">${day}</span>
-      <ul class="calendar-cell__events">${eventsHTML}</ul>
-      ${moreHTML}
-    </div>
-  `;
+  return `<td class="calendar-day" data-date="${dateText}"${getTodayAttribute(isToday)}><time datetime="${dateText}">${day}</time>${eventsHTML}${moreHTML}</td>`;
 }
 
 // 월 제목 표시 (예: "November 2026")
 function renderTitle() {
-  const title = document.querySelector("#calendar-title");
+  const title = document.querySelector("#calendar-month");
 
   if (title !== null) {
     title.textContent = `${MONTH_NAMES[currentMonth - 1]} ${currentYear}`;
@@ -192,8 +206,8 @@ function renderTitle() {
 
 // All Events / My Saved Events 탭 표시
 function renderTabs() {
-  const allTab = document.querySelector("#calendar-tab-all");
-  const savedTab = document.querySelector("#calendar-tab-saved");
+  const allTab = document.querySelector("#calendar-all-events");
+  const savedTab = document.querySelector("#calendar-saved-events");
 
   if (allTab !== null) {
     allTab.setAttribute("aria-pressed", `${!savedOnly}`);
@@ -204,7 +218,7 @@ function renderTabs() {
   }
 }
 
-// 달력(날짜 칸들) 그리기: 첫 날 앞과 마지막 날 뒤는 빈 칸으로 채워 7칸씩 한 주를 맞춤
+// 달력(날짜 칸들) 그리기: 첫 날 앞과 마지막 날 뒤는 빈 칸으로 채워 7칸씩 한 주(tr)를 맞춤
 function renderGrid() {
   const grid = document.querySelector("#calendar-grid");
 
@@ -215,23 +229,35 @@ function renderGrid() {
   const firstWeekday = new Date(currentYear, currentMonth - 1, 1).getDay(); // 0: 일요일
   const lastDay = getLastDay(currentYear, currentMonth);
   const today = getToday();
-  const emptyCell = '<div class="calendar-cell calendar-cell--empty"></div>';
-  let html = "";
+  const emptyCell = '<td class="calendar-day calendar-day--empty"></td>';
+  const cells = [];
 
   for (let i = 0; i < firstWeekday; i++) {
-    html = html + emptyCell;
+    cells[cells.length] = emptyCell;
   }
 
   for (let day = 1; day <= lastDay; day++) {
     const isToday = today.year === currentYear && today.month === currentMonth && today.day === day;
 
-    html = html + createDayCellHTML(day, isToday);
+    cells[cells.length] = createDayCellHTML(day, isToday);
   }
 
-  const trailing = (7 - ((firstWeekday + lastDay) % 7)) % 7;
+  while (cells.length % 7 !== 0) {
+    cells[cells.length] = emptyCell;
+  }
 
-  for (let i = 0; i < trailing; i++) {
-    html = html + emptyCell;
+  let html = "";
+
+  for (let i = 0; i < cells.length; i++) {
+    if (i % 7 === 0) {
+      html = html + "<tr>";
+    }
+
+    html = html + cells[i];
+
+    if (i % 7 === 6) {
+      html = html + "</tr>";
+    }
   }
 
   grid.innerHTML = html;
@@ -249,15 +275,15 @@ function renderGrid() {
 // 그 날의 모든 일정을 창으로 보여 주기
 // day: 날짜
 function openDayDialog(day) {
-  const dialog = document.querySelector("#calendar-day-dialog");
-  const title = document.querySelector("#calendar-day-title");
-  const list = document.querySelector("#calendar-day-list");
+  const dialog = document.querySelector("#calendar-event-dialog");
+  const title = document.querySelector("#calendar-event-dialog-date");
+  const list = document.querySelector("#calendar-event-dialog-list");
 
   if (dialog === null || title === null || list === null) {
     return;
   }
 
-  title.textContent = `${day}, ${MONTH_NAMES[currentMonth - 1]} ${currentYear}`;
+  title.innerHTML = `<time datetime="${createDateText(day)}">${day}, ${MONTH_NAMES[currentMonth - 1]} ${currentYear}</time>`;
   list.innerHTML = eventsByDay[day]
     .map((event) => `<li>${createEventLinkHTML(event)}</li>`)
     .join("");
@@ -338,8 +364,8 @@ function moveMonth(step) {
 
 // 이전 달, 다음 달 버튼 연결
 function bindMonthButtons() {
-  const prevButton = document.querySelector("#calendar-prev");
-  const nextButton = document.querySelector("#calendar-next");
+  const prevButton = document.querySelector("#calendar-prev-month");
+  const nextButton = document.querySelector("#calendar-next-month");
 
   if (prevButton !== null) {
     prevButton.addEventListener("click", () => {
@@ -356,8 +382,8 @@ function bindMonthButtons() {
 
 // All Events / My Saved Events 탭 연결 (비회원이 My Saved Events를 누르면 로그인 페이지로 이동)
 function bindTabs() {
-  const allTab = document.querySelector("#calendar-tab-all");
-  const savedTab = document.querySelector("#calendar-tab-saved");
+  const allTab = document.querySelector("#calendar-all-events");
+  const savedTab = document.querySelector("#calendar-saved-events");
 
   if (allTab !== null) {
     allTab.addEventListener("click", () => {
@@ -383,8 +409,8 @@ function bindTabs() {
 
 // 하루 일정 창의 닫기 버튼 연결
 function bindDayDialog() {
-  const dialog = document.querySelector("#calendar-day-dialog");
-  const closeButton = document.querySelector("#calendar-day-close");
+  const dialog = document.querySelector("#calendar-event-dialog");
+  const closeButton = document.querySelector("#calendar-event-dialog-close");
 
   if (dialog === null || closeButton === null) {
     return;
