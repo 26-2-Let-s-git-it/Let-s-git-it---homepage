@@ -30,7 +30,7 @@
   line-height: 1.2;
   letter-spacing: -0.02em;
   text-align: center;
-  color: var(--color-text-secondary, #4f4f4f);
+  color: var(--color-text-secondary, #000000);
 }
 
 .login-form {
