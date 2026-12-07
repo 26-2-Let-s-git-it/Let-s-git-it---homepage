@@ -290,12 +290,11 @@ function initRegister() {
       }
 
       // 회원가입 API 요청
-      // 약관 동의 여부는 서버로 보내지 않음 (백엔드 요청 필드에 없음)
       const data = await apiRequest("POST", API_PATHS.signup, {
         body: {
+          email: email.value.trim(),
           loginId,
           password,
-          email: email.value.trim(),
           nickname,
           university,
           major,
