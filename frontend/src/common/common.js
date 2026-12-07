@@ -184,13 +184,10 @@ function updateAuthMenu() {
     return;
   }
 
-  if (getUser() === null) {
-    loginLink.style.display = "";
-    logoutButton.style.display = "none";
-  } else {
-    loginLink.style.display = "none";
-    logoutButton.style.display = "inline-block";
-  }
+  const isLoggedOut = getUser() === null;
+
+  loginLink.hidden = !isLoggedOut;
+  logoutButton.hidden = isLoggedOut;
 }
 
 // 로그아웃 버튼 클릭 이벤트 연결
