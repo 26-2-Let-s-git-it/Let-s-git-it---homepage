@@ -230,10 +230,12 @@ const FILTER_GROUPS = [
   {
     name: "category",
     options: [
-      { value: "academic", label: "Academic Excellence", code: "GRADE" },
-      { value: "local-talent", label: "Local Talent", code: "REGION" },
-      { value: "income-linked", label: "Income-Linked", code: "INCOME" },
-      { value: "special-skills", label: "Special Skills", code: "SPECIAL" },
+      { value: "academic", label: "Academic Excellence", code: "성적우수" },
+      { value: "local-talent", label: "Local Talent", code: "지역연고" },
+      { value: "income-linked", label: "Income-Linked", code: "소득구분" },
+      { value: "special-skills", label: "Special Skills", code: "특기자" },
+      { value: "disability", label: "Disability", code: "장애인" },
+      { value: "others", label: "Others", code: "기타" },
     ],
   },
   {
@@ -441,6 +443,7 @@ function renderActiveFilters(selected) {
         });
     }
   }
+
 }
 
 // 적용한 필터 하나 빼기 (체크도 풀고 목록을 다시 보여 줌, 아직 APPLY하지 않은 다른 체크는 그대로 둠)
