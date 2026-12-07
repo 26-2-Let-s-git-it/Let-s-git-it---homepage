@@ -69,12 +69,6 @@ async function sendToServer(method, path, query, body, token, userId) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  // 후기, 댓글 API는 JWT 대신 개발용 임시 헤더로 회원을 구분함 (백엔드가 JWT로 통일하면 이 부분 삭제)
-  // 각 API는 자기가 쓰는 헤더만 읽으므로 로그인 상태에서는 두 헤더를 함께 보냄
-  if (userId !== null) {
-    headers["X-Debug-User-Id"] = `${userId}`;
-  }
-
   if (body !== null) {
     headers["Content-Type"] = "application/json";
     init.body = JSON.stringify(body);

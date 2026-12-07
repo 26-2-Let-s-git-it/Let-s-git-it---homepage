@@ -23,7 +23,7 @@ public class CorsConfig {
         // 허용할 요청 방식 (OPTIONS는 브라우저의 사전 확인 요청)
         config.setAllowedMethods(List.of("GET", "POST", "PATCH", "DELETE", "OPTIONS"));
         // 프론트가 보내는 헤더
-        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Debug-User-Id"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         // 사전 확인 결과를 1시간 동안 기억 (매번 묻지 않게)
         config.setMaxAge(3600L);
 
