@@ -134,11 +134,16 @@
 
 /* 댓글 영역 */
 .review-comments {
-  margin-top: 40px;
+  margin-top: 32px;
 }
 
 .review-comments__divider {
-  display: none;
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin: 0 0 20px;
+  border: 0;
+  background-color: var(--color-border, #d1d5db);
 }
 
 /* 댓글 입력 */
