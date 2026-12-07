@@ -7,13 +7,23 @@ const SUCCESS_PAGE = "/src/pages/auth/register-success.html";
 // 오류 메시지 표시
 function showError(id, message) {
   const element = document.getElementById(id);
+
+  if (element === null) {
+    console.warn(`오류 메시지를 표시할 요소가 없습니다. (#${id})`);
+    return;
+  }
+
   element.textContent = message;
   element.hidden = false;
 }
 
 // 오류 메시지 숨기기
 function hideError(id) {
-  document.getElementById(id).hidden = true;
+  const element = document.getElementById(id);
+
+  if (element !== null) {
+    element.hidden = true;
+  }
 }
 
 // 로그인
@@ -171,6 +181,24 @@ function initRegister() {
     document.getElementById(`register-${field}`).setAttribute("aria-invalid", "true");
   }
 
+  // 비밀번호와 비밀번호 확인이 다르면 입력하는 동안 바로 안내
+  function checkPasswordMatch() {
+    const passwordValue = document.getElementById("register-password").value;
+    const confirmInput = document.getElementById("register-confirm-password");
+
+    if (confirmInput.value !== "" && passwordValue !== confirmInput.value) {
+      fieldError("confirm-password", "Passwords do not match.");
+    } else {
+      hideError("register-confirm-password-error");
+      confirmInput.removeAttribute("aria-invalid");
+    }
+  }
+
+  document.getElementById("register-password").addEventListener("input", checkPasswordMatch);
+  document
+    .getElementById("register-confirm-password")
+    .addEventListener("input", checkPasswordMatch);
+
   // 회원가입 폼 제출
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -200,8 +228,8 @@ function initRegister() {
 
     let valid = true;
 
-    // 이메일 검증
-    if (!email.validity.valid) {
+    // 이메일 검증 (서버는 비어 있지 않은 값만 요구하고, 형식은 브라우저가 확인)
+    if (email.value.trim() === "" || !email.validity.valid) {
       fieldError("email", "Please enter a valid email address.");
       valid = false;
     }
@@ -262,11 +290,12 @@ function initRegister() {
       }
 
       // 회원가입 API 요청
-      // 현재 백엔드 SignupRequest에는 email과 약관 필드가 없음
+      // 약관 동의 여부는 서버로 보내지 않음 (백엔드 요청 필드에 없음)
       const data = await apiRequest("POST", API_PATHS.signup, {
         body: {
           loginId,
           password,
+          email: email.value.trim(),
           nickname,
           university,
           major,
