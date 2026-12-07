@@ -41,9 +41,10 @@ public class User extends BaseTimeEntity {
     private Role role;
 
     @Builder
-    private User(String loginId, String passwordHash, String nickname, String university, String major, Role role) {
+    private User(String loginId, String passwordHash, String email, String nickname, String university, String major, Role role) {
         this.loginId = loginId;
         this.passwordHash = passwordHash;
+        this.email=email;
         this.nickname = nickname;
         this.university=university;
         this.major=major;
