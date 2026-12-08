@@ -6,8 +6,8 @@ import { mockApi } from "./mock-api.js";
 
 // 설정
 
-const USE_MOCK = true; // true: 가짜 서버 사용, false: 진짜 서버 사용 (백엔드가 준비되면 false로 변경)
-const API_BASE = "/api/v1"; // 서버 API 주소 앞부분
+const USE_MOCK = false; // true: 가짜 서버 사용, false: 진짜 서버 사용 (백엔드가 준비되면 false로 변경)
+const API_BASE = "http://localhost:8080"; // 서버 API 주소 앞부분
 
 // API 경로 모음 (서버 명세와 다르면 이 부분만 수정)
 export const API_PATHS = {
@@ -67,12 +67,6 @@ async function sendToServer(method, path, query, body, token, userId) {
 
   if (token !== null) {
     headers.Authorization = `Bearer ${token}`;
-  }
-
-  // 후기, 댓글 API는 JWT 대신 개발용 임시 헤더로 회원을 구분함 (백엔드가 JWT로 통일하면 이 부분 삭제)
-  // 각 API는 자기가 쓰는 헤더만 읽으므로 로그인 상태에서는 두 헤더를 함께 보냄
-  if (userId !== null) {
-    headers["X-Debug-User-Id"] = `${userId}`;
   }
 
   if (body !== null) {
@@ -168,13 +162,9 @@ export async function apiRequest(method, path, options) {
     result = await sendToServer(method, path, query, body, token, userId);
   }
 
-  // 토큰이 만료되었거나 잘못된 경우 안내 후 로그아웃 처리
+  // 토큰이 만료되었거나 잘못된 경우 로그아웃 처리
   if (result.status === 401 && token !== null && isTokenError(result.data)) {
-    // 같은 때 보낸 다른 요청이 이미 로그아웃 처리를 했으면 안내를 다시 띄우지 않음
-    if (getAccessToken() !== null) {
-      alert("로그인이 만료되었습니다. 다시 로그인해 주세요.");
-      logout();
-    }
+    logout();
 
     // 조회는 로그인 없이도 가능하므로 토큰 없이 다시 요청
     if (method === "GET") {
