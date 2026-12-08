@@ -277,15 +277,6 @@ function isBookmarked(data, user, scholarshipId) {
   return false;
 }
 
-// 원 단위 금액을 만원 단위로 바꾸기 (목록 응답은 만원 단위, 없으면 null)
-function toManwon(amount) {
-  if (amount === null || amount === undefined) {
-    return null;
-  }
-
-  return (amount - (amount % 10000)) / 10000;
-}
-
 // 장학금 목록의 한 항목
 function toScholarshipListItem(data, user, row) {
   return {
@@ -294,7 +285,7 @@ function toScholarshipListItem(data, user, row) {
     requiredDocuments: row.requiredDocuments,
     eligibilities: row.eligibilities,
     headcount: row.headCount,
-    amount: toManwon(row.amount),
+    amount: row.amount,
     endDate: dateOnly(row.endAt),
     dDay: calcDDay(row.endAt),
     isBookmarked: isBookmarked(data, user, row.id),
@@ -509,6 +500,17 @@ function findComment(data, reviewId, commentId) {
   return null;
 }
 
+// 댓글 id로 그 댓글이 달린 후기 id 찾기 (없으면 0)
+function findCommentReviewId(data, commentId) {
+  for (let i = 0; i < data.comments.length; i++) {
+    if (data.comments[i].id === commentId) {
+      return data.comments[i].reviewId;
+    }
+  }
+
+  return 0;
+}
+
 // 입력값 검사
 
 // 후기 입력값 검사 (문제가 있으면 true)
@@ -679,6 +681,120 @@ function handleBookmarkRemove(data, user, scholarshipId) {
   return respond(204, null);
 }
 
+// 요청 처리 (캘린더)
+
+// 그 달의 마지막 날짜 (예: 2026년 11월 → 30)
+function getMonthLastDay(year, month) {
+  const monthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+  if (month === 2 && isLeapYear(year)) {
+    return 29;
+  }
+
+  return monthDays[month - 1];
+}
+
+// 시작일~마감일이 그 달과 겹치는지 확인 (둘 중 하나만 있으면 그 날짜 하루로 봄, 둘 다 없으면 false)
+// startAt, endAt: 날짜 글자 (없으면 null)
+function overlapsMonth(startAt, endAt, year, month) {
+  const hasStart = startAt !== null && startAt !== undefined;
+  const hasEnd = endAt !== null && endAt !== undefined;
+
+  if (!hasStart && !hasEnd) {
+    return false;
+  }
+
+  let first = startAt;
+  let last = endAt;
+
+  if (!hasStart) {
+    first = endAt;
+  }
+
+  if (!hasEnd) {
+    last = startAt;
+  }
+
+  const monthFirstNumber = toDayNumber(year, month, 1);
+  const monthLastNumber = toDayNumber(year, month, getMonthLastDay(year, month));
+
+  return getDayNumber(first) <= monthLastNumber && getDayNumber(last) >= monthFirstNumber;
+}
+
+// 캘린더 항목 1개 만들기
+function createCalendarItem(row, step, startAt, endAt) {
+  return {
+    scholarshipId: row.id,
+    scholarshipName: row.name,
+    step: step,
+    startAt: startAt,
+    endAt: endAt,
+  };
+}
+
+// 월별 일정 조회 (year, month: 보고 싶은 달, bookmarkedOnly: true이면 내가 저장한 장학금만)
+// 모집 기간은 step "모집", 선발 절차는 procedure의 단계 이름을 step으로 돌려줌
+function handleCalendar(data, user, query) {
+  let year = 0;
+  let month = 0;
+  let bookmarkedOnly = false;
+
+  if (query !== null) {
+    if (query.year !== undefined) {
+      year = query.year * 1;
+    }
+
+    if (query.month !== undefined) {
+      month = query.month * 1;
+    }
+
+    if (query.bookmarkedOnly !== undefined) {
+      bookmarkedOnly = `${query.bookmarkedOnly}` === "true";
+    }
+  }
+
+  if (!(year >= 2000) || !(month >= 1 && month <= 12) || month % 1 !== 0 || year % 1 !== 0) {
+    return fail(400, "INVALID_INPUT", INVALID_INPUT_MESSAGE);
+  }
+
+  if (bookmarkedOnly && user === null) {
+    return fail(401, "UNAUTHORIZED", "로그인이 필요합니다.");
+  }
+
+  const items = [];
+
+  for (let i = 0; i < data.scholarships.length; i++) {
+    const row = data.scholarships[i];
+
+    if (bookmarkedOnly && !isBookmarked(data, user, row.id)) {
+      continue;
+    }
+
+    if (overlapsMonth(row.startAt, row.endAt, year, month)) {
+      items[items.length] = createCalendarItem(row, "모집", row.startAt, row.endAt);
+    }
+
+    const procedure = row.procedure;
+
+    if (procedure === null || procedure === undefined) {
+      continue;
+    }
+
+    for (let j = 0; j < procedure.length; j++) {
+      if (overlapsMonth(procedure[j].startAt, procedure[j].endAt, year, month)) {
+        items[items.length] = createCalendarItem(
+          row,
+          procedure[j].step,
+          procedure[j].startAt,
+          procedure[j].endAt
+        );
+      }
+    }
+  }
+
+  return respond(200, { items: items });
+}
+
 // 요청 처리 (후기)
 
 // 후기 목록 조회 (keyword: 장학금 이름 검색, scholarship: 장학금 id, page: 페이지 번호)
@@ -692,8 +808,8 @@ function handleReviewList(data, query) {
       keyword = `${query.keyword}`.trim().toLowerCase();
     }
 
-    if (query.scholarship !== undefined) {
-      scholarship = query.scholarship * 1;
+    if (query.scholarshipId !== undefined) {
+      scholarship = query.scholarshipId * 1;
     }
 
     if (query.page !== undefined) {
@@ -881,9 +997,9 @@ function handleCommentList(data, user, reviewId) {
   return respond(200, { items: items });
 }
 
-// 댓글이 올바른 내용인지 확인 (비어 있거나 500자를 넘으면 문제)
+// 댓글이 올바른 내용인지 확인 (비어 있거나 1000자를 넘으면 문제)
 function hasInvalidCommentBody(body) {
-  return body === null || isBlank(body.content) || `${body.content}`.length > 500;
+  return body === null || isBlank(body.content) || `${body.content}`.length > 1000;
 }
 
 // 댓글 등록
@@ -989,25 +1105,44 @@ export async function mockApi(method, path, query, body) {
       return handleScholarshipList(data, user, query);
     }
 
-    // /scholarships/names
-    if (parts.length === 2 && parts[1] === "names" && method === "GET") {
+    // /scholarships/options
+    if (parts.length === 2 && parts[1] === "options" && method === "GET") {
       return handleScholarshipNames(data);
+    }
+
+    // /scholarships/calendar
+    if (parts.length === 2 && parts[1] === "calendar" && method === "GET") {
+      return handleCalendar(data, user, query);
     }
 
     // /scholarships/{id}
     if (parts.length === 2 && method === "GET") {
       return handleScholarshipGet(data, user, parts[1] * 1);
     }
+  }
 
-    // /scholarships/{id}/bookmark
-    if (parts.length === 3 && parts[2] === "bookmark") {
-      if (method === "POST") {
-        return handleBookmarkAdd(data, user, parts[1] * 1);
-      }
+  // /users/me/bookmarks/{scholarshipId}
+  if (parts[0] === "users" && parts[1] === "me" && parts[2] === "bookmarks" && parts.length === 4) {
+    if (method === "POST") {
+      return handleBookmarkAdd(data, user, parts[3] * 1);
+    }
 
-      if (method === "DELETE") {
-        return handleBookmarkRemove(data, user, parts[1] * 1);
-      }
+    if (method === "DELETE") {
+      return handleBookmarkRemove(data, user, parts[3] * 1);
+    }
+  }
+
+  // /comments/{commentId}
+  if (parts[0] === "comments" && parts.length === 2) {
+    const commentId = parts[1] * 1;
+    const reviewId = findCommentReviewId(data, commentId);
+
+    if (method === "PATCH") {
+      return handleCommentUpdate(data, user, reviewId, commentId, body);
+    }
+
+    if (method === "DELETE") {
+      return handleCommentDelete(data, user, reviewId, commentId);
     }
   }
 
@@ -1050,20 +1185,6 @@ export async function mockApi(method, path, query, body) {
 
       if (method === "POST") {
         return handleCommentCreate(data, user, reviewId, body);
-      }
-    }
-
-    // /reviews/{id}/comments/{commentId}
-    if (parts.length === 4 && parts[2] === "comments") {
-      const reviewId = parts[1] * 1;
-      const commentId = parts[3] * 1;
-
-      if (method === "PATCH") {
-        return handleCommentUpdate(data, user, reviewId, commentId, body);
-      }
-
-      if (method === "DELETE") {
-        return handleCommentDelete(data, user, reviewId, commentId);
       }
     }
   }

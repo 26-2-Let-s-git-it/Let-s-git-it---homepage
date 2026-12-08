@@ -117,22 +117,10 @@
               <label><input type="checkbox" name="state" value="open" /> In progress</label>
               <label><input type="checkbox" name="state" value="closed" /> End</label>
             </fieldset>
-
-            <!-- 추가 키워드 필터 -->
-            <div class="filter-group filter-group--keyword">
-              <label for="filter-keyword">Filtering</label>
-
-              <input
-                type="search"
-                id="filter-keyword"
-                name="filterKeyword"
-                placeholder="Enter the word to filter"
-              />
-
-              <!-- JS에서 선택된 필터 태그 표시 -->
-              <ul id="active-filters" aria-label="Applied filters"></ul>
-            </div>
           </div>
+
+          <!-- JS에서 선택된 필터 태그 표시 -->
+          <ul id="active-filters" aria-label="Applied filters"></ul>
 
           <div class="filter-actions">
             <button type="submit" id="apply-filter">APPLY</button>

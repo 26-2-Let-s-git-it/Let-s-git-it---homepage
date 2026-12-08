@@ -1,34 +1,36 @@
 /* 리뷰 상세 페이지 CSS */
 
 .review-detail {
-  max-width: var(--container-max, 960px);
+  max-width: var(--container-max, 1200px);
   margin: 0 auto;
-  padding: 28px 24px 80px;
-  color: var(--color-text-primary, #111827);
+  padding: var(--space-8, 32px) 48px 80px;
+  color: var(--color-text-secondary, #4f4f4f);
 }
 
 /* 게시글 작성 정보 */
 .review-post__header {
-  margin-bottom: 10px;
+  margin-bottom: var(--space-2, 8px);
 }
 
 #review-post-title {
-  margin: 0 0 24px;
-  font-size: 32px;
+  margin: 0 0 var(--space-6, 24px);
+  font-size: 38px;
   font-weight: var(--font-weight-bold, 700);
-  line-height: 1.25;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   text-align: center;
-  color: var(--color-text-primary, #111827);
+  color: var(--color-text-secondary, #4f4f4f);
 }
 
 .review-post__meta {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
-  font-size: 16px;
+  gap: var(--space-4, 16px);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium, 500);
   line-height: 1.4;
-  color: var(--color-text-primary, #111827);
+  color: var(--color-text-primary, #8e8e8e);
 }
 
 .review-post__author {
@@ -38,51 +40,70 @@
 .review-post__dates {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-3, 12px);
   white-space: nowrap;
 }
 
 .review-post__divider {
   width: 100%;
   height: 1px;
-  margin: 8px 0 12px;
+  margin: var(--space-2, 8px) 0 var(--space-3, 12px);
   border: 0;
-  background-color: #6b7280;
+  background-color: var(--color-text-muted, #9ca3af);
 }
 
 /* 본인 작성 글 수정 및 삭제 버튼 */
 .review-post__actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 6px;
+  margin-bottom: var(--space-3, 12px);
 }
 
 .review-post__actions button {
-  min-width: 64px;
-  padding: 6px 14px;
+  min-width: 48px;
+  padding: 5px 12px;
   border: 0;
-  border-radius: 2px;
-  background-color: #d1d5db;
-  color: var(--color-text-primary, #111827);
-  font-size: var(--font-size-xs, 12px);
-  font-weight: 600;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: var(--font-weight-bold, 700);
+  letter-spacing: 0.04em;
+  color: var(--color-surface, #ffffff);
   cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
-/* 장학금 상세 */
+/* 첫 번째 버튼(EDIT): 파란색 */
+.review-post__actions button:first-child {
+  background-color: var(--color-primary, #286fff);
+}
+
+.review-post__actions button:first-child:hover {
+  background-color: var(--color-primary-hover, #1a5ae8);
+}
+
+/* 두 번째 버튼(DELETE): 연회색 */
+.review-post__actions button:last-child {
+  background-color: var(--color-border, #d1d5db);
+}
+
+.review-post__actions button:last-child:hover {
+  background-color: var(--color-text-muted, #9ca3af);
+}
+
+/* 장학금 상세 정보 */
 .review-post__information {
-  margin: 0 0 24px;
+  margin: 0 0 var(--space-5, 20px);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
 
 .review-post__item {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  font-size: 18px;
+  gap: 6px;
+  font-size: 15px;
   line-height: 1.45;
 }
 
@@ -91,19 +112,20 @@
   display: inline;
   margin: 0;
   font-weight: var(--font-weight-bold, 700);
-  color: var(--color-text-primary, #111827);
+  color: var(--color-text-secondary, #4f4f4f);
 }
 
 /* 리뷰 본문 */
 .review-post__body {
   min-height: 120px;
-  font-size: 16px;
+  font-size: 13px;
+  font-weight: var(--font-weight-medium, 500);
   line-height: 1.65;
-  color: var(--color-text-primary, #111827);
+  color: var(--color-text-secondary, #4f4f4f);
 }
 
 .review-post__body p {
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3, 12px);
 }
 
 .review-post__body p:last-child {
@@ -112,39 +134,44 @@
 
 /* 댓글 영역 */
 .review-comments {
-  margin-top: 48px;
+  margin-top: 32px;
 }
 
 .review-comments__divider {
+  display: block;
   width: 100%;
   height: 1px;
   margin: 0 0 20px;
   border: 0;
-  background-color: #e5e7eb;
+  background-color: var(--color-border, #d1d5db);
 }
 
 /* 댓글 입력 */
 .review-comment-form {
   display: flex;
-  align-items: stretch;
-  max-width: 440px;
-  margin-bottom: 14px;
-  background-color: #f3f4f6;
-  border-radius: 2px;
-  overflow: hidden;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2, 8px);
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 6px 4px 12px;
+  margin-bottom: var(--space-3, 12px);
+  background-color: var(--color-surface-muted, #eceeed);
+  border-radius: 8px;
 }
 
 #review-comment-input {
   flex: 1;
   min-width: 0;
-  min-height: 44px;
-  max-height: 120px;
-  padding: 12px 14px;
+  min-height: 28px;
+  max-height: 96px;
+  padding: 4px 0;
   border: 0;
   background-color: transparent;
-  font-size: var(--font-size-xs, 12px);
+  font-size: 10px;
+  font-weight: var(--font-weight-medium, 500);
   line-height: 1.4;
-  color: var(--color-text-primary, #111827);
+  color: var(--color-text-secondary, #4f4f4f);
   resize: vertical;
   outline: none;
 }
@@ -153,46 +180,52 @@
   color: var(--color-text-muted, #9ca3af);
 }
 
-/* 댓글 등록 버튼 */
+/* 댓글 등록(ADD) 버튼 */
 #review-comment-add {
-  align-self: flex-start;
-  margin: 6px 8px 6px 0;
-  padding: 4px 10px;
+  flex-shrink: 0;
+  padding: 5px 10px;
   border: 0;
-  border-radius: 2px;
-  background-color: #9ca3af;
-  color: var(--color-text-primary, #111827);
-  font-size: 11px;
-  font-weight: 600;
+  border-radius: 6px;
+  background-color: var(--color-border, #d1d5db);
+  color: var(--color-surface, #ffffff);
+  font-size: 9px;
+  font-weight: var(--font-weight-bold, 700);
+  letter-spacing: 0.04em;
   cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+#review-comment-add:hover {
+  background-color: var(--color-primary, #286fff);
 }
 
 /* 댓글 목록 */
 .review-comment-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  max-width: 440px;
+  gap: 8px;
+  width: 100%;
 }
 
 .review-comment {
   position: relative;
-  padding: 10px 12px 24px;
-  background-color: #dcdedd;
-  border-radius: 2px;
+  padding: 10px 12px 12px;
+  background-color: var(--color-surface-muted, #eceeed);
+  border-radius: 8px;
 }
 
 .review-comment__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2, 8px);
   margin-bottom: 4px;
 }
 
 .review-comment__nickname {
-  font-size: 10px;
-  color: #4b5563;
+  font-size: 9px;
+  font-weight: var(--font-weight-medium, 500);
+  color: var(--color-text-primary, #8e8e8e);
 }
 
 .review-comment__actions {
@@ -203,77 +236,103 @@
 
 .review-comment__edit,
 .review-comment__delete {
-  padding: 2px 6px;
+  padding: 3px 8px;
   border: 0;
-  border-radius: 2px;
-  background-color: #9ca3af;
-  color: var(--color-text-primary, #111827);
-  font-size: 10px;
+  border-radius: 5px;
+  background-color: var(--color-border, #d1d5db);
+  color: var(--color-surface, #ffffff);
+  font-size: 8px;
+  font-weight: var(--font-weight-bold, 700);
+  letter-spacing: 0.03em;
   cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.review-comment__edit:hover,
+.review-comment__delete:hover {
+  background-color: var(--color-text-muted, #9ca3af);
 }
 
 /* 댓글 본문 내용 */
 .review-comment__body {
   margin: 0;
-  padding-right: 76px;
-  font-size: 13px;
-  font-weight: 600;
+  padding-right: 64px;
+  font-size: 11px;
+  font-weight: var(--font-weight-bold, 700);
   line-height: 1.4;
-  color: var(--color-text-primary, #111827);
+  color: var(--color-text-secondary, #4f4f4f);
 }
 
 .review-comment__meta {
   position: absolute;
-  right: 10px;
-  bottom: 6px;
+  right: 12px;
+  bottom: 10px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 9px;
-  color: #4b5563;
+  font-size: 8px;
+  color: var(--color-text-primary, #8e8e8e);
 }
 
 /* 삭제 확인 창 */
 .review-delete-dialog {
   margin: auto;
-  width: min(360px, calc(100% - 32px));
-  padding: 20px 24px;
-  border: 1px solid #9ca3af;
-  border-radius: 8px;
+  width: min(320px, calc(100% - 32px));
+  padding: 18px 20px;
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: 10px;
   background-color: var(--color-surface, #ffffff);
-  color: var(--color-text-primary, #111827);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  color: var(--color-text-secondary, #4f4f4f);
+  box-shadow: var(--shadow-md, 0 8px 20px rgba(15, 23, 42, 0.08));
   text-align: center;
 }
 
 .review-delete-dialog::backdrop {
-  background-color: rgba(17, 24, 39, 0.25);
+  background-color: rgba(15, 23, 42, 0.25);
 }
 
 /* 삭제 확인 메시지 */
 #review-delete-message {
   margin: 0 0 14px;
-  font-size: var(--font-size-sm, 14px);
-  font-weight: 600;
-  color: var(--color-text-primary, #111827);
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold, 600);
+  color: var(--color-text-secondary, #4f4f4f);
 }
 
 .review-delete-dialog__actions {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .review-delete-dialog__actions button {
-  min-width: 56px;
-  padding: 5px 14px;
+  min-width: 44px;
+  padding: 4px 12px;
   border: 0;
-  border-radius: 2px;
-  background-color: #d1d5db;
-  color: var(--color-text-primary, #111827);
-  font-size: var(--font-size-xs, 12px);
-  font-weight: 600;
+  border-radius: 6px;
+  font-size: 9px;
+  font-weight: var(--font-weight-bold, 700);
+  color: var(--color-surface, #ffffff);
   cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+/* 다이얼로그 첫 번째 버튼(NO): 연회색 */
+.review-delete-dialog__actions button:first-child {
+  background-color: var(--color-border, #d1d5db);
+}
+
+.review-delete-dialog__actions button:first-child:hover {
+  background-color: var(--color-text-muted, #9ca3af);
+}
+
+/* 다이얼로그 두 번째 버튼(YES): 파란색 */
+.review-delete-dialog__actions button:last-child {
+  background-color: var(--color-primary, #286fff);
+}
+
+.review-delete-dialog__actions button:last-child:hover {
+  background-color: var(--color-primary-hover, #1a5ae8);
 }
 
 /* 숨김 처리 */
