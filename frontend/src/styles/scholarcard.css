@@ -91,34 +91,42 @@
   font-weight: var(--font-weight-bold, 700);
 }
 
-/* 카드 본문: 흰색 정보 박스 */
+/* 카드 본문 */
 .scholarship-card__details {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  gap: 14px;
-  padding: 4px 8px;
+  gap: 16px;
+  padding: 4px 6px;
+  margin: 0;
 }
 
 .scholarship-card__item {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
+  min-width: 0;
 }
 
 .scholarship-card__item dt {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: #8b8f98;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .scholarship-card__item dd {
+  margin: 0;
   font-size: 18px;
   font-weight: var(--font-weight-bold, 700);
-  color: #262626;
-  line-height: 1.25;
+  color: #3f3f46;
+  line-height: 1.35;
   word-break: break-word;
+
+  /* 긴 텍스트 줄 수 제한 및 말줄임 처리 */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
 }
 
 /* 하단 SEE MORE 버튼 */
