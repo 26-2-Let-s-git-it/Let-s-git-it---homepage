@@ -1,7 +1,9 @@
 /* 공통 헤더 전체 영역 */
 .site-header {
   width: 100%;
+  max-width: 100%;
   background-color: var(--color-surface-muted, #ececec);
+  overflow-x: clip;
 }
 
 /* 헤더 내부 배치 틀 */
@@ -14,6 +16,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-6, 24px);
+  min-width: 0;
 }
 
 /* 왼쪽 : 로고 */
@@ -23,6 +26,7 @@
   flex-shrink: 0;
   white-space: nowrap;
 }
+
 .site-header__logo img {
   display: block;
   height: 68px;
@@ -33,7 +37,8 @@
 
 /* 가운데 : 메뉴 */
 .site-nav {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-evenly;
