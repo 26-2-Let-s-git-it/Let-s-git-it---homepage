@@ -135,7 +135,7 @@
 }
 
 .scholarship-detail__section h2 {
-  margin: 0 0 4px;
+  margin: 0 0 6px;
   font-size: 20px;
   font-weight: var(--font-weight-bold, 700);
   line-height: 1.4;
@@ -144,8 +144,9 @@
 
 .scholarship-detail__section p {
   margin: 0;
-  font-size: var(--font-size-xs, 12px);
-  line-height: 1.6;
+  font-size: var(--font-size-sm, 14px);
+  font-weight: var(--font-weight-medium, 500);
+  line-height: 1.65;
   color: var(--color-text-primary, #8e8e8e);
 }
 
