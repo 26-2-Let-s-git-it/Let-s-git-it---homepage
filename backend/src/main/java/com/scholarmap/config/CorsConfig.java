@@ -18,7 +18,8 @@ public class CorsConfig {
         // 요청을 허용할 프론트 주소
         config.setAllowedOrigins(List.of(
                 "http://localhost:5173",
-                "http://127.0.0.1:5173"
+                "http://127.0.0.1:5173",
+                "https://scholarmap-letsgitit.netlify.app"
         ));
         // 허용할 요청 방식 (OPTIONS는 브라우저의 사전 확인 요청)
         config.setAllowedMethods(List.of("GET", "POST", "PATCH", "DELETE", "OPTIONS"));
