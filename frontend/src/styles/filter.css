@@ -8,7 +8,7 @@
   gap: var(--space-4, 16px);
 }
 
-/* 필터 박스 */
+/* 필터 박스 (5열: Operator, Grade, Category/Type, Amount, State) */
 .filter-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -18,7 +18,7 @@
   border-radius: 16px;
 }
 
-/* 각 필터 열 (Operator, Grade, Category/Type, Amount, State) */
+/* 각 필터 열 */
 .filter-group {
   min-width: 0;
   border: none;
@@ -31,8 +31,7 @@
   gap: 10px;
 }
 
-.filter-group legend,
-.filter-group--keyword label[for="filter-keyword"] {
+.filter-group legend {
   font-size: 16px;
   font-weight: var(--font-weight-semibold, 600);
   color: var(--color-text-primary, #4f4f4f);
@@ -56,6 +55,11 @@
   display: none;
 }
 
+/* Filtering 키워드 입력 칸 숨김 */
+.filter-group--keyword {
+  display: none;
+}
+
 /* 선택된 필터 태그 목록 */
 #active-filters {
   display: flex;
@@ -73,7 +77,7 @@
 #apply-filter {
   padding: var(--space-2, 8px) var(--space-6, 24px);
   background-color: var(--color-surface-primary, #286fff);
-  color: var(--color-surface-muted, #ffffff);
+  color: var(--color-surface-muted, #eceeed);
   font-size: var(--font-size-sm, 14px);
   font-weight: var(--font-weight-bold, 700);
   border-radius: var(--radius-sm, 10px);
