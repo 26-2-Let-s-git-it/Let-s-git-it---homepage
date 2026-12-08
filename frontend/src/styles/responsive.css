@@ -4,31 +4,35 @@
 
 /* 공통 헤더 */
 .site-header__inner {
-  padding: 8px 12px;
-  gap: 8px;
-  flex-wrap: wrap;
+  padding: 0 8px;
+  gap: 6px;
+  flex-wrap: nowrap;
+  min-height: 56px;
 }
 
 .site-header__logo img {
-  height: 44px;
+  height: 34px;
 }
 
 .site-nav {
   flex: 1 1 auto;
-  justify-content: flex-start;
-  flex-wrap: wrap;
-  gap: 6px 10px;
+  min-width: 0;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 6px;
   margin-left: 0;
 }
 
 .site-nav__link {
-  font-size: 13px;
+  font-size: 11px;
+  letter-spacing: -0.02em;
 }
 
 .site-header__login,
 .site-header__logout {
-  padding: 8px 12px;
-  font-size: 12px;
+  padding: 6px 10px;
+  font-size: 11px;
+  border-radius: 8px;
 }
 
 /* 홈 화면 */
