@@ -19,7 +19,7 @@ import io.jsonwebtoken.JwtException;
 @Component
 public class JwtProvider {
 
-    private static final long ACCESS_MS = 1000L * 60 * 60;
+    private static final long ACCESS_MS = 1000L * 60*60*24;
     private static final long REFRESH_MS = 1000L * 60 * 60 * 24 * 14;
 
     private final SecretKey key;
