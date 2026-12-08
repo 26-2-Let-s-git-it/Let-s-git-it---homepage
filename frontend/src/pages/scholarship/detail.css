@@ -33,12 +33,13 @@
   position: relative;
   display: flex;
   justify-content: center;
-  align-items: flex-start;
-  padding-bottom: var(--space-6, 24px);
+  align-items: center;
+  padding: 0 44px var(--space-6, 24px);
   border-bottom: 1.5px solid var(--color-text-muted, #9ca3af);
 }
 
 .scholarship-detail__heading {
+  width: 100%;
   text-align: center;
 }
 
