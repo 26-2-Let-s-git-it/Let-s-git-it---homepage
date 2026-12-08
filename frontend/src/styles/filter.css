@@ -5,87 +5,73 @@
 #scholarship-filter-form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3, 12px);
+  gap: var(--space-4, 16px);
 }
 
-/* 필터 박스 */
+/* 필터 박스 (5열: Operator, Grade, Category/Type, Amount, State) */
 .filter-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--space-4, 16px);
   padding: var(--space-5, 20px) var(--space-6, 24px);
-  background-color: var(--color-surface-muted, #eceeed);
-  border-radius: var(--radius-md, 10px);
+  background-color: var(--color-surface-muted, #ececec);
+  border-radius: 16px;
 }
 
-/* 각 필터 열 (Operator, Grade, Category/Type, Amount, State, Filtering) */
+/* 각 필터 열 */
 .filter-group {
   min-width: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: var(--space-2, 8px);
+  gap: 10px;
 }
 
-.filter-group legend,
-.filter-group--keyword label[for="filter-keyword"] {
-  font-size: var(--font-size-sm, 14px);
+.filter-group legend {
+  font-size: 16px;
   font-weight: var(--font-weight-semibold, 600);
-  color: var(--color-text-secondary, #6b7280);
+  color: var(--color-text-primary, #4f4f4f);
   margin-bottom: var(--space-1, 4px);
+  white-space: nowrap;
 }
 
 .filter-group label {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2, 8px);
-  font-size: var(--font-size-xs, 12px);
-  color: var(--color-text-secondary, #6b7280);
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-primary, #4f4f4f);
+  white-space: nowrap;
   cursor: pointer;
+  transition: color 0.15s ease;
 }
 
 .filter-group input[type="checkbox"] {
-  accent-color: var(--color-primary, #2e7d32);
-  cursor: pointer;
+  display: none;
 }
 
-/* Filtering 키워드 입력 칸 */
+/* Filtering 키워드 입력 칸 숨김 */
 .filter-group--keyword {
-  align-items: stretch;
-  text-align: left;
-}
-
-.filter-group--keyword label[for="filter-keyword"] {
-  text-align: center;
-}
-
-#filter-keyword {
-  width: 100%;
-  height: 34px;
-  padding: 0 var(--space-3, 12px);
-  font-size: var(--font-size-xs, 12px);
-  color: var(--color-text-primary, #111827);
-  background-color: var(--color-surface, #ffffff);
-  border: 1px solid var(--color-border, #d1d5db);
-  border-radius: var(--radius-sm, 6px);
-}
-
-#filter-keyword::placeholder {
-  color: var(--color-text-muted, #9ca3af);
-}
-
-#filter-keyword:focus {
-  outline: none;
-  border-color: var(--color-primary, #2e7d32);
+  display: none;
 }
 
 /* 선택된 필터 태그 목록 */
 #active-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1, 4px);
-  margin-top: var(--space-1, 4px);
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#active-filters:empty {
+  display: none;
 }
 
 /* APPLY 버튼 영역 (우측 정렬) */
@@ -96,37 +82,34 @@
 
 #apply-filter {
   padding: var(--space-2, 8px) var(--space-6, 24px);
-  background-color: var(--color-surface-muted, #eceeed);
-  color: var(--color-text-primary, #111827);
+  background-color: var(--color-surface-primary, #286fff);
+  color: var(--color-surface-muted, #eceeed);
   font-size: var(--font-size-sm, 14px);
   font-weight: var(--font-weight-bold, 700);
-  border-radius: var(--radius-sm, 6px);
+  border-radius: var(--radius-sm, 10px);
   transition:
     background-color 0.15s ease,
-    color 0.15s ease;
-}
-
-#apply-filter:hover {
-  background-color: var(--color-primary, #2e7d32);
-  color: var(--color-surface, #ffffff);
+    color 0.1s ease;
 }
 
 /* 선택된 필터 강조 */
 .filter-group label:has(input[type="checkbox"]:checked),
 .filter-group label.is-selected {
-  color: var(--color-primary, #2e7d32);
-  font-weight: var(--font-weight-semibold, 600);
+  color: #4f6ef7;
+  font-weight: 600;
 }
 
 /* 선택된 필터 태그 */
 #active-filters li {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1, 4px);
-  padding: 2px var(--space-2, 8px);
-  font-size: 11px;
-  color: var(--color-text-secondary, #6b7280);
+  gap: 6px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-primary, #286fff);
   background-color: var(--color-surface, #ffffff);
-  border: 1px solid var(--color-border, #d1d5db);
-  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--color-primary, #286fff);
+  border-radius: 999px;
+  line-height: 1.2;
 }

@@ -12,6 +12,7 @@ export default defineConfig({
     login: resolve(import.meta.dirname, "src/pages/auth/login.html"),
     register: resolve(import.meta.dirname, "src/pages/auth/register.html"),
     registerSuccess: resolve(import.meta.dirname, "src/pages/auth/register-success.html"),
+    mypage: resolve(import.meta.dirname, "src/pages/auth/mypage.html"),
     error: resolve(import.meta.dirname, "src/pages/error/error.html"),
   },
 });
