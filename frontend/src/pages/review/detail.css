@@ -144,35 +144,45 @@
 /* 댓글 입력 */
 .review-comment-form {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2, 8px);
+  flex-direction: column;
+  gap: 10px;
   width: 100%;
-  min-height: 36px;
-  padding: 4px 6px 4px 12px;
+  padding: 12px 14px;
   margin-bottom: var(--space-3, 12px);
   background-color: var(--color-surface-muted, #eceeed);
   border-radius: 8px;
+  box-sizing: border-box;
 }
 
 #review-comment-input {
-  flex: 1;
+  width: 100%;
   min-width: 0;
-  min-height: 28px;
-  max-height: 96px;
-  padding: 4px 0;
-  border: 0;
-  background-color: transparent;
-  font-size: 10px;
+  min-height: 42px;
+  max-height: 120px;
+  padding: 10px 12px;
+  border: 1px solid #9ca3af;
+  border-radius: 8px;
+  background-color: var(--color-surface, #ffffff);
+  font-size: 13px;
   font-weight: var(--font-weight-medium, 500);
-  line-height: 1.4;
+  line-height: 1.45;
+  text-align: left;
   color: var(--color-text-secondary, #4f4f4f);
-  resize: vertical;
+  resize: none;
   outline: none;
+  box-sizing: border-box;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 #review-comment-input::placeholder {
-  color: var(--color-text-muted, #9ca3af);
+  color: #b0b5bd;
+}
+
+#review-comment-input:focus {
+  border-color: var(--color-primary, #286fff);
+  box-shadow: 0 0 0 2px rgba(40, 111, 255, 0.12);
 }
 
 /* 댓글 등록(ADD) 버튼: 항상 파란색 통일 */
