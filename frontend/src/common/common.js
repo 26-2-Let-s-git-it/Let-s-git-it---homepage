@@ -258,7 +258,7 @@ async function initCommon() {
   // 다른 요청이 나가기 전에, 이미 만료된 로그인 정보는 먼저 지움
   clearExpiredLogin();
 
-  await loadPartial("#site-header", "/src/common/header.html");
+  await loadPartial("#site-header", "/common/header.html");
   updateAuthMenu();
   bindLogoutButton();
 
