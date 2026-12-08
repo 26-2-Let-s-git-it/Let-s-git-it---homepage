@@ -7,7 +7,7 @@ import { mockApi } from "./mock-api.js";
 // 설정
 
 const USE_MOCK = false; // true: 가짜 서버 사용, false: 진짜 서버 사용 (백엔드가 준비되면 false로 변경)
-const API_BASE = "http://localhost:8080"; // 서버 API 주소 앞부분
+const API_BASE = "https://scholarmap-production.up.railway.app"; // 서버 API 주소 앞부분
 
 // API 경로 모음 (서버 명세와 다르면 이 부분만 수정)
 export const API_PATHS = {
