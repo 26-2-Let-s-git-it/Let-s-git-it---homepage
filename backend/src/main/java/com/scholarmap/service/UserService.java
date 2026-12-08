@@ -27,7 +27,7 @@ public class UserService {
 
     @Transactional
     public SignupResponse signup(SignupRequest request) {
-        if (isBlank(request.loginId()) || isBlank(request.password()) || isBlank(request.nickname())|| isBlank(request.email()) ){
+        if (isBlank(request.loginId()) || isBlank(request.password()) || isBlank(request.nickname())) {
             throw new CustomException(ErrorCode.INVALID_INPUT);
         }
         if (userRepository.existsByLoginId(request.loginId())) {
@@ -37,7 +37,6 @@ public class UserService {
         User user = User.builder()
                 .loginId(request.loginId())
                 .passwordHash(passwordEncoder.encode(request.password()))
-                .email(request.email())
                 .nickname(request.nickname())
                 .university(request.university())
                 .major(request.major())

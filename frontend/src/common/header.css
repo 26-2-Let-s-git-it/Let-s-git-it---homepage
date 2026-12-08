@@ -1,47 +1,33 @@
 /* 공통 헤더 전체 영역 */
 .site-header {
   width: 100%;
-  max-width: 100%;
-  background-color: var(--color-surface-muted, #ececec);
-  overflow-x: clip;
+  background-color: var(--color-surface-muted, #e5e7eb);
 }
 
 /* 헤더 내부 배치 틀 */
 .site-header__inner {
   max-width: var(--container-max, 1200px);
-  min-height: var(--header-height, 72px);
+  min-height: var(--header-height, 64px);
   margin: 0 auto;
   padding: 0 var(--space-6, 24px);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-6, 24px);
-  min-width: 0;
 }
 
 /* 왼쪽 : 로고 */
 .site-header__logo {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
+  font-size: var(--font-size-xl, 24px);
+  font-weight: var(--font-weight-bold, 700);
+  color: var(--color-text-primary, #111827);
   white-space: nowrap;
 }
 
-.site-header__logo img {
-  display: block;
-  height: 68px;
-  width: auto;
-  max-height: 100%;
-  object-fit: contain;
-}
-
-/* 가운데 : 메뉴 */
+/* 가운데~우측 : 메뉴 */
 .site-nav {
-  flex: 1 1 auto;
-  min-width: 0;
   display: flex;
   align-items: center;
-  justify-content: space-evenly;
   gap: var(--space-8, 32px);
   margin-left: auto;
 }
@@ -49,15 +35,15 @@
 .site-nav__link {
   font-size: var(--font-size-md, 16px);
   font-weight: var(--font-weight-semibold, 600);
-  color: var(--color-text-secondary, #8e8e8e);
+  color: var(--color-text-secondary, #6b7280);
   white-space: nowrap;
   padding-bottom: 2px;
 }
 
 /* 현재 선택된 메뉴 */
 .site-nav__link.is-active {
-  color: var(--color-text-primary, #4f4f4f);
-  border-bottom: 2px solid var(--color-text-primary, #4f4f4f);
+  color: var(--color-text-primary, #111827);
+  border-bottom: 2px solid var(--color-text-primary, #111827);
 }
 
 /* 오른쪽: 로그인 / 로그아웃 버튼 영역 */
@@ -71,10 +57,9 @@
 .site-header__login,
 .site-header__logout {
   padding: var(--space-3, 12px) var(--space-5, 20px);
-  background-color: #286fff;
-  color: #ffffff;
+  background-color: var(--color-primary, #2e7d32);
+  color: var(--color-text-primary, #111827);
   font-size: var(--font-size-sm, 14px);
   font-weight: var(--font-weight-bold, 700);
-  border-radius: var(--radius-sm, 10px);
   white-space: nowrap;
 }

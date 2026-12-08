@@ -21,9 +21,6 @@ public class User extends BaseTimeEntity {
     @Column(nullable = false, unique = true, length = 50)
     private String loginId;
 
-    @Column(nullable=false, unique=true, length=100)
-    private String email;
-
     @Column(nullable = false)
     private String passwordHash;      // 암호화된 비밀번호가 저장됨 (원문 저장 금지)
 
@@ -41,10 +38,9 @@ public class User extends BaseTimeEntity {
     private Role role;
 
     @Builder
-    private User(String loginId, String passwordHash, String email, String nickname, String university, String major, Role role) {
+    private User(String loginId, String passwordHash, String nickname, String university, String major, Role role) {
         this.loginId = loginId;
         this.passwordHash = passwordHash;
-        this.email=email;
         this.nickname = nickname;
         this.university=university;
         this.major=major;

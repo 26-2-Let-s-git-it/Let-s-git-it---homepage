@@ -128,7 +128,7 @@ export function getUser() {
 }
 
 // 로그인 상태에서 액세스 토큰 가져오기 (로그인 전이면 null)
-// 로그인 성공 시 { accessToken, refreshToken, user: { id, nickname, role } } 모양으로 setUser에 저장한다는 전제 (auth.js 참고)
+// 로그인 성공 시 서버가 준 응답 전체({ accessToken, refreshToken, user })를 setUser로 저장한다는 전제
 export function getAccessToken() {
   const user = getUser();
 
@@ -137,18 +137,6 @@ export function getAccessToken() {
   }
 
   return user.accessToken;
-}
-
-// 로그인 상태에서 회원 id 가져오기 (로그인 전이면 null)
-// 후기, 댓글 API가 개발용 임시 헤더(X-Debug-User-Id)로 회원을 구분하는 동안 사용
-export function getUserId() {
-  const user = getUser();
-
-  if (user === null || user.user === undefined || typeof user.user.id !== "number") {
-    return null;
-  }
-
-  return user.user.id;
 }
 
 // 로그인 상태 저장
@@ -163,52 +151,16 @@ export function setUser(user) {
   updateAuthMenu();
 }
 
-// 로그아웃 처리 (저장해 둔 로그인 정보를 지움)
-// 돌려주는 값: 성공하면 true, 실패하면 false
+// 로그아웃 처리
 export function logout() {
   try {
     localStorage.removeItem(USER_KEY);
   } catch (err) {
     alert("로그아웃 처리 중 문제가 생겼습니다.");
-    return false;
+    return;
   }
 
   updateAuthMenu();
-
-  return true;
-}
-
-// 액세스 토큰(JWT) 안의 만료 시각(exp)으로 이미 만료되었는지 확인
-// 토큰을 읽지 못하면 만료되지 않은 것으로 보고, 서버의 판단(401)에 맡김
-// token: 액세스 토큰
-function isTokenExpired(token) {
-  try {
-    const payload = token.split(".")[1];
-    let base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
-
-    while (base64.length % 4 !== 0) {
-      base64 = base64 + "=";
-    }
-
-    const exp = JSON.parse(atob(base64)).exp;
-
-    if (typeof exp !== "number") {
-      return false;
-    }
-
-    return exp * 1000 <= Date.now();
-  } catch (err) {
-    return false;
-  }
-}
-
-// 저장된 액세스 토큰이 이미 만료되었으면 처음부터 로그아웃 상태로 시작
-function clearExpiredLogin() {
-  const token = getAccessToken();
-
-  if (token !== null && isTokenExpired(token)) {
-    logout();
-  }
 }
 
 // 로그인 상태에 따라 메뉴 표시
@@ -237,17 +189,13 @@ function bindLogoutButton() {
     return;
   }
 
-  // 로그아웃하면 홈으로 이동 (로그인 상태로 보이던 화면이 남지 않게 함)
   logoutButton.addEventListener("click", () => {
-    if (logout()) {
-      location.href = HOME_PAGE;
-    }
+    logout();
   });
 }
 
-// 페이지 이동
+// 로그인 페이지 이동
 
-const HOME_PAGE = "/index.html"; // 홈 페이지 경로
 const LOGIN_PAGE = "/src/pages/auth/login.html"; // 로그인 페이지 경로
 
 // 로그인 페이지로 이동
@@ -258,9 +206,6 @@ export function goToLogin() {
 // 시작
 // 공통 영역 불러오기, 로그인 상태 표시
 async function initCommon() {
-  // 다른 요청이 나가기 전에, 이미 만료된 로그인 정보는 먼저 지움
-  clearExpiredLogin();
-
   await loadPartial("#site-header", "/src/common/header.html");
   updateAuthMenu();
   bindLogoutButton();

@@ -9,6 +9,7 @@ import { apiRequest, API_PATHS } from "../../common/api.js"; // 서버 요청 �
 let currentItems = []; // 화면에 그려진 장학금 목록 (북마크 상태 확인용)
 let currentKeyword = ""; // 위쪽 검색창에서 적용한 검색어
 let appliedFilters = createEmptyFilters(); // APPLY로 적용한 필터
+const LIST_AMOUNT_UNIT = 10000; // 장학금 목록 응답의 금액 단위 (만원 → 원)
 
 // 카드
 
@@ -29,6 +30,15 @@ function createAmountText(amount) {
   }
 
   return `₩${formatNumber(amount)}`;
+}
+
+// 목록 응답의 금액(만원 단위)을 원 단위로 바꾸기 (값이 없으면 null)
+function toWon(amount) {
+  if (amount === null || amount === undefined) {
+    return null;
+  }
+
+  return amount * LIST_AMOUNT_UNIT;
 }
 
 // 마감까지 남은 날 표시 (예: "D-3", "D-Day", "마감")
@@ -114,7 +124,7 @@ function createCardHTML(item) {
 
         <div class="scholarship-card__item">
           <dt>Support amount</dt>
-          <dd>${createAmountText(item.amount)}</dd>
+          <dd>${createAmountText(toWon(item.amount))}</dd>
         </div>
 
         <div class="scholarship-card__item">
@@ -230,12 +240,10 @@ const FILTER_GROUPS = [
   {
     name: "category",
     options: [
-      { value: "academic", label: "Academic Excellence", code: "성적우수" },
-      { value: "local-talent", label: "Local Talent", code: "지역연고" },
-      { value: "income-linked", label: "Income-Linked", code: "소득구분" },
-      { value: "special-skills", label: "Special Skills", code: "특기자" },
-      { value: "disability", label: "Disability", code: "장애인" },
-      { value: "others", label: "Others", code: "기타" },
+      { value: "academic", label: "Academic Excellence", code: "GRADE" },
+      { value: "local-talent", label: "Local Talent", code: "REGION" },
+      { value: "income-linked", label: "Income-Linked", code: "INCOME" },
+      { value: "special-skills", label: "Special Skills", code: "SPECIAL" },
     ],
   },
   {
@@ -256,9 +264,9 @@ const FILTER_GROUPS = [
   },
 ];
 
-// 아무것도 고르지 않은 필터 만들기 (항목마다 고른 값 배열)
+// 아무것도 고르지 않은 필터 만들기 (항목마다 고른 값 배열, word: Filtering 입력창의 단어)
 function createEmptyFilters() {
-  return { grade: [], category: [], amount: [], state: [] };
+  return { grade: [], category: [], amount: [], state: [], word: "" };
 }
 
 // 필터를 하나라도 골랐는지 확인
@@ -268,7 +276,8 @@ function hasSelectedFilters(selected) {
     selected.grade.length > 0 ||
     selected.category.length > 0 ||
     selected.amount.length > 0 ||
-    selected.state.length > 0
+    selected.state.length > 0 ||
+    selected.word !== ""
   );
 }
 
@@ -311,6 +320,12 @@ function readSelectedFilters() {
     }
   }
 
+  const wordInput = document.querySelector("#filter-keyword");
+
+  if (wordInput !== null) {
+    selected.word = wordInput.value.trim();
+  }
+
   return selected;
 }
 
@@ -330,7 +345,7 @@ function createListQuery(keyword, selected) {
       grades[grades.length] = findFilterOption("grade", selected.grade[i]).grade;
     }
 
-    query.grades = grades;
+    query.grades = grades.join(",");
   }
 
   if (selected.category.length > 0) {
@@ -340,7 +355,7 @@ function createListQuery(keyword, selected) {
       codes[codes.length] = findFilterOption("category", selected.category[i]).code;
     }
 
-    query.categories = codes;
+    query.categories = codes.join(",");
   }
 
   // "In progress"만 고르면 서버가 거름 (둘 다 고르면 거르지 않음)
@@ -351,12 +366,21 @@ function createListQuery(keyword, selected) {
   return query;
 }
 
+// 글자 배열을 검색용 글자로 합치기 (없으면 빈 글자)
+function listToText(list) {
+  if (list === null || list === undefined) {
+    return "";
+  }
+
+  return list.join(" ");
+}
+
 // 금액이 고른 금액 구간 중 하나에 들어가는지 확인 (금액이 없는 장학금은 false)
 // item: 장학금 목록의 항목, selected: 고른 필터
 function isInSelectedAmount(item, selected) {
-  const won = item.amount;
+  const won = toWon(item.amount);
 
-  if (won === null || won === undefined) {
+  if (won === null) {
     return false;
   }
 
@@ -371,10 +395,11 @@ function isInSelectedAmount(item, selected) {
   return false;
 }
 
-// 서버가 처리하지 않는 필터(금액, 모집 완료)로 목록 거르기
+// 서버가 처리하지 않는 필터(금액, 모집 완료, Filtering 단어)로 목록 거르기
 // list: 장학금 목록 (배열), selected: 고른 필터
 function applyClientFilters(list, selected) {
   const onlyClosed = selected.state.includes("closed") && !selected.state.includes("open");
+  const word = selected.word.toLowerCase();
 
   return list.filter((item) => {
     if (selected.amount.length > 0 && !isInSelectedAmount(item, selected)) {
@@ -383,6 +408,13 @@ function applyClientFilters(list, selected) {
 
     // "End"만 고르면 마감일이 지난 장학금만 (마감일이 없으면 제외)
     if (onlyClosed && !(item.dDay !== null && item.dDay !== undefined && item.dDay < 0)) {
+      return false;
+    }
+
+    const text =
+      `${item.name} ${listToText(item.eligibilities)} ${listToText(item.requiredDocuments)}`.toLowerCase();
+
+    if (word !== "" && !text.includes(word)) {
       return false;
     }
 
@@ -427,6 +459,10 @@ function renderActiveFilters(selected) {
     }
   }
 
+  if (selected.word !== "") {
+    html = html + createFilterTagHTML("filter-remove-word", selected.word);
+  }
+
   container.innerHTML = html;
 
   // 새로 그린 태그의 × 버튼마다 클릭 연결
@@ -444,17 +480,32 @@ function renderActiveFilters(selected) {
     }
   }
 
+  if (selected.word !== "") {
+    document.querySelector("#filter-remove-word").addEventListener("click", () => {
+      removeAppliedFilter("word", "");
+    });
+  }
 }
 
 // 적용한 필터 하나 빼기 (체크도 풀고 목록을 다시 보여 줌, 아직 APPLY하지 않은 다른 체크는 그대로 둠)
-// groupName: 항목 이름 (예: "grade"), value: 체크박스 값
+// groupName: 항목 이름 (단어 필터는 "word"), value: 체크박스 값
 async function removeAppliedFilter(groupName, value) {
-  const checkbox = findCheckbox(groupName, value);
+  if (groupName === "word") {
+    const wordInput = document.querySelector("#filter-keyword");
 
-  appliedFilters[groupName] = appliedFilters[groupName].filter((item) => item !== value);
+    appliedFilters.word = "";
 
-  if (checkbox !== null) {
-    checkbox.checked = false;
+    if (wordInput !== null) {
+      wordInput.value = "";
+    }
+  } else {
+    const checkbox = findCheckbox(groupName, value);
+
+    appliedFilters[groupName] = appliedFilters[groupName].filter((item) => item !== value);
+
+    if (checkbox !== null) {
+      checkbox.checked = false;
+    }
   }
 
   renderActiveFilters(appliedFilters);

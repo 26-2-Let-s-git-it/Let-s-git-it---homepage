@@ -2,42 +2,40 @@
 
 /* 로그인 페이지 전체 영역 */
 .login-page {
-  min-height: calc(100vh - 76px);
+  min-height: calc(100vh - 64px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 48px var(--space-5, 20px) 80px;
+  padding: 40px 20px 72px;
   background-color: var(--color-surface, #ffffff);
-  color: var(--color-text-secondary, #4f4f4f);
 }
 
 /* 로그인 카드 */
 .login-card {
   width: 100%;
-  max-width: 440px;
-  padding: 56px 52px 52px;
-  background-color: var(--color-surface-muted, #eceeed);
-  border-radius: 16px;
+  max-width: 420px;
+  padding: 44px 48px;
+  background-color: #dcdedd;
+  border-radius: var(--radius-sm, 4px);
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
 .login-title {
-  margin: 0 0 36px;
-  font-size: 36px;
+  margin: 0 0 28px;
+  font-size: 32px;
   font-weight: var(--font-weight-bold, 700);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  line-height: 1.25;
   text-align: center;
-  color: var(--color-text-secondary, #000000);
+  color: var(--color-text-primary, #111827);
 }
 
 .login-form {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .login-field {
@@ -46,28 +44,29 @@
   gap: 6px;
 }
 
-/* 입력창 위 라벨 (Email / Password) */
+/* 라벨 (숨김 처리) */
 .login-field label {
-  font-size: 11px;
-  font-weight: var(--font-weight-medium, 500);
-  line-height: 1.3;
-  color: var(--color-text-secondary, #4f4f4f);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .login-field input {
   width: 100%;
-  height: 40px;
+  height: 44px;
   padding: 0 14px;
-  border: 1px solid transparent;
-  border-radius: 8px;
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: 2px;
   background-color: var(--color-surface, #ffffff);
-  font-size: 11px;
-  font-weight: var(--font-weight-medium, 500);
-  color: var(--color-text-secondary, #4f4f4f);
+  font-size: var(--font-size-sm, 14px);
+  color: var(--color-text-primary, #111827);
   outline: none;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
 }
 
 .login-field input::placeholder {
@@ -75,92 +74,52 @@
 }
 
 .login-field input:focus {
-  border-color: var(--color-primary, #286fff);
-  box-shadow: 0 0 0 3px rgba(40, 111, 255, 0.14);
-}
-
-/* 비밀번호 아래 우측 정렬 링크 (Forgot ID? | Forgot Password?) */
-.login-helper-links {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  margin-top: -6px;
-  margin-bottom: 12px;
-  font-size: 10px;
-  font-weight: var(--font-weight-medium, 500);
-  color: var(--color-text-secondary, #4f4f4f);
-}
-
-.login-helper-links a,
-.login-helper-links button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.login-helper-links a:hover,
-.login-helper-links button:hover {
-  color: var(--color-primary, #286fff);
-  text-decoration: underline;
+  border-color: var(--color-primary, #2e7d32);
 }
 
 /* 로그인 에러 메시지 */
 .login-error {
   margin: 0;
   font-size: var(--font-size-xs, 12px);
-  font-weight: var(--font-weight-semibold, 600);
+  font-weight: 600;
   text-align: center;
-  color: var(--color-danger-text, #dc2626);
+  color: #dc2626;
 }
 
-/* 로그인 버튼 */
 .login-submit-button {
-  width: 100%;
-  height: 40px;
-  margin-top: 0;
-  padding: 0 16px;
+  width: 148px;
+  align-self: center;
+  margin-top: 10px;
+  padding: 10px 16px;
   border: 0;
-  border-radius: 8px;
-  background-color: var(--color-primary, #286fff);
+  border-radius: 2px;
+  background-color: var(--color-primary, #2e7d32);
   color: var(--color-surface, #ffffff);
-  font-size: 12px;
-  font-weight: var(--font-weight-bold, 700);
-  letter-spacing: 0.03em;
+  font-size: var(--font-size-sm, 14px);
+  font-weight: 600;
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
 
 .login-submit-button:hover {
-  background-color: var(--color-primary-hover, #1a5ae8);
+  background-color: #256628;
 }
 
-/* 회원가입 링크/버튼 */
+/* 회원가입 링크 */
 .login-signup-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 40px;
-  margin-top: 8px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 8px;
+  width: 148px;
+  margin-top: 10px;
+  padding: 10px 16px;
+  border-radius: 2px;
   background-color: var(--color-surface, #ffffff);
-  color: var(--color-primary, #286fff);
-  font-size: 12px;
-  font-weight: var(--font-weight-bold, 700);
+  color: var(--color-text-primary, #111827);
+  font-size: var(--font-size-sm, 14px);
+  font-weight: 500;
   text-align: center;
   text-decoration: none;
-  cursor: pointer;
   transition: background-color 0.15s ease;
 }
 
 .login-signup-link:hover {
-  background-color: #f4f7ff;
+  background-color: #f3f4f6;
 }
