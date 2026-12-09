@@ -2,10 +2,12 @@
 // 서버(API) 요청 공통 함수
 
 import { getAccessToken, getUserId, logout } from "./common.js";
+import { mockApi } from "./mock-api.js";
 
 // 설정
 
-const API_BASE = "http://localhost:8080"; // 서버 API 주소 앞부분
+const USE_MOCK = false; // true: 가짜 서버 사용, false: 진짜 서버 사용 (백엔드가 준비되면 false로 변경)
+const API_BASE = "https://scholarmap-production.up.railway.app"; // 서버 API 주소 앞부분
 
 // API 경로 모음 (서버 명세와 다르면 이 부분만 수정)
 export const API_PATHS = {
@@ -152,7 +154,13 @@ export async function apiRequest(method, path, options) {
 
   const token = getAccessToken();
   const userId = getUserId();
-  const result = await sendToServer(method, path, query, body, token, userId);
+  let result;
+
+  if (USE_MOCK) {
+    result = await mockApi(method, path, query, body);
+  } else {
+    result = await sendToServer(method, path, query, body, token, userId);
+  }
 
   // 토큰이 만료되었거나 잘못된 경우 안내 후 로그아웃 처리
   if (result.status === 401 && token !== null && isTokenError(result.data)) {
