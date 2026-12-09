@@ -136,54 +136,8 @@
         <p id="scholarship-empty-message" role="status" hidden>No search results exist!</p>
 
         <!-- 장학금 카드 목록 -->
-        <div id="scholarship-list" class="scholarship-grid">
-          <!-- 예시 장학금 카드 -->
-          <article class="scholarship-card">
-            <header class="scholarship-card__header">
-              <div class="scholarship-card__heading">
-                <h3>Scholar name</h3>
-                <p>Organization Name</p>
-              </div>
-
-              <button
-                type="button"
-                class="scholarship-card__bookmark"
-                aria-label="Save scholarship"
-                aria-pressed="false"
-              >
-                ☆
-              </button>
-            </header>
-
-            <dl class="scholarship-card__details">
-              <div class="scholarship-card__item">
-                <dt>Qualification</dt>
-                <dd>EWHA STUDENT</dd>
-              </div>
-
-              <div class="scholarship-card__item">
-                <dt>Number of selections</dt>
-                <dd>1,500</dd>
-              </div>
-
-              <div class="scholarship-card__item">
-                <dt>Support amount</dt>
-                <dd>₩3,000,000</dd>
-              </div>
-
-              <div class="scholarship-card__item">
-                <dt>Deadline</dt>
-                <dd>D-3</dd>
-              </div>
-            </dl>
-
-            <a href="/src/pages/scholarship/detail.html" class="scholarship-card__detail-link">
-              SEE MORE
-            </a>
-          </article>
-
-          <!-- 이후 JS에서 장학금 카드 추가 렌더링 -->
-        </div>
+        <!-- JS에서 장학금 카드를 동적으로 렌더링 -->
+        <div id="scholarship-list" class="scholarship-grid"></div>
       </section>
     </main>
 
