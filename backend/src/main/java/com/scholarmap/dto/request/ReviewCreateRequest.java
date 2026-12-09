@@ -14,7 +14,6 @@ public record ReviewCreateRequest(
 
         Long scholarshipId,
 
-        @NotBlank
         @Size(max=255, message="장학금 이름은 255자 이하로 입력해 주세요.")
         String scholarshipName,
 
@@ -22,11 +21,9 @@ public record ReviewCreateRequest(
         @Pattern(regexp="^\\d{4}-(0[1-9]|1[0-2])$", message="지원일은 yyyy-MM 형식이어야 합니다.")
         String appliedDate,
 
-        @NotBlank
         @Size(max=500, message="자격요건은 500자 이하로 입력해 주세요.")
         String applicantQualification,
 
-        @NotBlank
         @PositiveOrZero(message="받은 금액은 0 이상이어야 합니다.")
         Integer receivedAmount,
 
