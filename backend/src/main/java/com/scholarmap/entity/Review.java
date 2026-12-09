@@ -41,10 +41,11 @@ public class Review extends BaseTimeEntity {
     private LocalDate appliedDate;
 
     /** 지원자 자격요건 */
-    @Column(length = 500)
+    @Column(length = 500, nullable = false)
     private String applicantQualification;
 
     /** 받은 금액 */
+    @Column(nullable = false)
     private Integer receivedAmount;
 
     /** 글 내용 */
