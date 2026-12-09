@@ -26,20 +26,20 @@
         <article class="review-post">
           <!-- 리뷰 제목 및 작성 정보 -->
           <header class="review-post__header">
-            <h1 id="review-post-title">Review Title</h1>
+            <h1 id="review-post-title"></h1>
 
             <div class="review-post__meta">
               <!-- 작성자 닉네임 -->
               <p class="review-post__author">
                 Written by
-                <span id="review-post-nickname">Tom</span>
+                <span id="review-post-nickname"></span>
               </p>
 
               <!-- 작성 날짜 및 수정 날짜 -->
               <div class="review-post__dates">
                 <span>
                   Date :
-                  <time id="review-created-date" datetime="2026-10"> October 2026 </time>
+                  <time id="review-created-date"></time>
                 </span>
 
                 <!-- 리뷰가 수정된 경우에만 표시 -->
@@ -65,31 +65,29 @@
           <dl class="review-post__information">
             <div class="review-post__item">
               <dt>Scholar name :</dt>
-              <dd id="review-scholarship-name">Scholarship Name</dd>
+              <dd id="review-scholarship-name"></dd>
             </div>
 
             <div class="review-post__item">
               <dt>Application Date :</dt>
               <dd>
-                <time id="review-application-date" datetime="2026-10"> October 2026 </time>
+                <time id="review-application-date"></time>
               </dd>
             </div>
 
             <div class="review-post__item">
               <dt>Qualification :</dt>
-              <dd id="review-qualification">EWHA STUDENT</dd>
+              <dd id="review-qualification"></dd>
             </div>
 
             <div class="review-post__item">
               <dt>Scholar Amount :</dt>
-              <dd id="review-amount">₩3,000,000</dd>
+              <dd id="review-amount"></dd>
             </div>
           </dl>
 
           <!-- 리뷰 본문 -->
-          <div id="review-post-body" class="review-post__body">
-            <p>Review content will be displayed here.</p>
-          </div>
+          <div id="review-post-body" class="review-post__body"></div>
         </article>
 
         <!-- 댓글 영역 -->
@@ -111,34 +109,8 @@
           </form>
 
           <!-- 댓글 목록 -->
-          <div id="review-comment-list" class="review-comment-list">
-            <!-- 예시 댓글 -->
-            <article class="review-comment">
-              <header class="review-comment__header">
-                <!-- 댓글 작성자 닉네임 -->
-                <span class="review-comment__nickname"> Scholar123 </span>
-
-                <!-- 본인이 작성한 댓글에만 표시 -->
-                <div class="review-comment__actions" hidden>
-                  <button type="button" class="review-comment__edit">EDIT</button>
-
-                  <button type="button" class="review-comment__delete">DELETE</button>
-                </div>
-              </header>
-
-              <!-- 댓글 내용 -->
-              <p class="review-comment__body">Thank you for sharing your experience!</p>
-
-              <!-- 수정된 댓글은 수정 날짜로 대체 -->
-              <div class="review-comment__meta">
-                <span>DATE</span>
-
-                <time class="review-comment__date" datetime="2026-11"> November 2026 </time>
-              </div>
-            </article>
-
-            <!-- JS에서 댓글 동적 렌더링 -->
-          </div>
+          <!-- JS에서 댓글 동적 렌더링 -->
+          <div id="review-comment-list" class="review-comment-list"></div>
         </section>
       </div>
 
