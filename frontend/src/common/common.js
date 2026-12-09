@@ -22,6 +22,21 @@ async function loadPartial(selector, path) {
   }
 }
 
+// 데이터 불러오기
+
+const DATA_PATH = "/src/assets/data/"; // 데이터 파일 경로
+
+// fileName: 불러올 JSON 파일 이름 (예: "scholarships.json")
+export async function fetchJSON(fileName) {
+  const response = await fetch(`${DATA_PATH}${fileName}`);
+
+  if (!response.ok) {
+    throw new Error(`데이터를 불러오지 못했습니다. (${fileName}, 상태 코드: ${response.status})`);
+  }
+
+  return await response.json();
+}
+
 // 화면 표시용 변환 (홈, 장학금 목록, 장학금 상세 등에서 공통으로 쓰는 함수)
 
 // 숫자를 3자리마다 콤마(,)를 넣은 문자열로 변환
@@ -243,7 +258,7 @@ async function initCommon() {
   // 다른 요청이 나가기 전에, 이미 만료된 로그인 정보는 먼저 지움
   clearExpiredLogin();
 
-  await loadPartial("#site-header", "/src/common/header.html");
+  await loadPartial("#site-header", "/common/header.html");
   updateAuthMenu();
   bindLogoutButton();
 
