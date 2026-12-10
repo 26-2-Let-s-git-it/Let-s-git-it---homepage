@@ -69,13 +69,28 @@
 <h2>Main Pages</h2>
 
 <h3>1. Main &  Scholar Search Page</h3>
-<img src="./screenshots/main.png" alt="Scholar Map Main Page" width="800">
+<img src="./screenshots/main.png" alt="Scholar Map Main Page" width="500">
 
 <h3>2. Scholar Calendar</h3>
-<img src="./screenshots/calendar.png" alt="Scholar Calendar Page" width="800">
+<img src="./screenshots/calendar.png" alt="Scholar Calendar Page" width="500">
 
 <h3>3. Scholar Review</h3>
-<img src="./screenshots/review.png" alt="Scholar Review Page" width="800">
+<img src="./screenshots/review.png" alt="Scholar Review Page" width="500">
+
+<h2>How to Contribute</h2>
+<ol>
+  <li>Create a new branch from <code>main</code> for your work.</li>
+  <li>Use clear and descriptive commit messages.</li>
+  <li>Open a Pull Request to merge your changes into <code>main</code>.</li>
+  <li>Review and test your changes before merging.</li>
+  <li>Keep the code consistent with the existing project structure and coding style.</li>
+</ol>
+
+<p>
+  Found a bug or have a suggestion?
+  Please open an issue with a description of the problem and steps to reproduce it.
+</p>
+
 <h2>License</h2>
 <p>
   This project is licensed under the MIT License.
